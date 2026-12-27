@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows a si
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-28
+
+### Added
+
+- `--markdown` output mode (`python3 -m consentdiff diff BEFORE.jsonl AFTER.jsonl --markdown`) rendering a privacy-preserving GitHub-flavored Markdown summary table with zero raw argument values.
+- Live composite GitHub Action dogfooding job (`action-dogfood`) in `.github/workflows/ci.yml` exercising `uses: ./` end-to-end with script-free HTML generation.
+
+### Changed
+
+- `action.yml` now emits native `--markdown` summaries directly to `$GITHUB_STEP_SUMMARY`.
+
 ## [0.5.0] - 2026-12-28
 
 ### Added

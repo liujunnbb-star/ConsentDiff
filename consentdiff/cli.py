@@ -8,7 +8,7 @@ from typing import List, Optional
 
 from . import __version__
 from .engine import compare_traces
-from .render import render_html, render_json, render_text
+from .render import render_html, render_json, render_markdown, render_text
 from .schema import InputError, load_trace
 
 
@@ -79,7 +79,12 @@ def run_diff(args: argparse.Namespace) -> int:
         except OSError as exc:
             _emit_error("cannot write HTML report to %s: %s" % (args.html, exc.strerror or exc))
             return 2
-    sys.stdout.write(render_json(report) if args.json else render_text(report))
+    if args.json:
+        sys.stdout.write(render_json(report))
+    elif args.markdown:
+        sys.stdout.write(render_markdown(report))
+    else:
+        sys.stdout.write(render_text(report))
     return 1 if report.has_regressions else 0
 
 
@@ -109,10 +114,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     diff_parser.add_argument("before", metavar="BEFORE.jsonl", help="baseline trace (JSONL)")
     diff_parser.add_argument("after", metavar="AFTER.jsonl", help="candidate trace (JSONL)")
-    diff_parser.add_argument(
+    fmt = diff_parser.add_mutually_exclusive_group()
+    fmt.add_argument(
         "--json",
         action="store_true",
         help="print the machine-readable JSON report to stdout instead of text",
+    )
+    fmt.add_argument(
+        "--markdown",
+        action="store_true",
+        help="print a GitHub-flavored Markdown summary table to stdout",
     )
     diff_parser.add_argument(
         "--html",

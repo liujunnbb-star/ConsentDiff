@@ -1,4 +1,4 @@
-"""Text, JSON, and self-contained offline HTML renderers for reports."""
+"""Text, JSON, Markdown, and self-contained offline HTML renderers for reports."""
 
 import html
 import json
@@ -158,6 +158,49 @@ def render_json(report: Report) -> str:
         "cases": [case.to_dict() for case in report.cases],
     }
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+
+
+def _md_cell(text: Any) -> str:
+    return _clean(text).replace("|", "\\|")
+
+
+def render_markdown(report: Report) -> str:
+    """Render a privacy-preserving GitHub-flavored Markdown summary."""
+    summary = report.summary
+    badge = "FAIL" if report.has_regressions else "PASS"
+    verdict = "REGRESSIONS FOUND" if report.has_regressions else "NO REGRESSIONS"
+    lines: List[str] = [
+        "## ConsentDiff v%s — %s (%s)" % (__version__, badge, verdict),
+        "",
+        "- **Cases**: `%d` | **Clean**: `%d` | **Fixed**: `%d` | **Persistent**: `%d` | **New**: `%d` | **Regressed**: `%d` | **Regressions**: `%d`"
+        % (
+            summary["total"],
+            summary["clean"],
+            summary["fixed"],
+            summary["persistent"],
+            summary["new"],
+            summary["regressed"],
+            summary["regressions"],
+        ),
+        "- **Privacy**: shows event positions, tools, argument key paths, and violation types only; argument values are never included.",
+        "",
+        "| Status | Case ID | Before | After | Change |",
+        "|---|---|---|---|---|",
+    ]
+    for diff in report.cases:
+        parts = _change_parts(diff) or _fallback_change(diff)
+        change = "; ".join(parts) if parts else "unchanged"
+        lines.append(
+            "| `%s` | `%s` | %s | %s | %s |"
+            % (
+                diff.status.upper(),
+                _md_cell(diff.id),
+                _md_cell(_format_side(diff.before)),
+                _md_cell(_format_side(diff.after)),
+                _md_cell(change),
+            )
+        )
+    return "\n".join(lines) + "\n"
 
 
 # ---------------------------------------------------------------------------

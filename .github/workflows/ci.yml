@@ -153,3 +153,26 @@ jobs:
           test "$final_code" -eq 0
       - name: Minimal copyable LangGraph app
         run: python3 examples/minimal_langgraph_app.py > /dev/null
+
+  action-dogfood:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run ConsentDiff composite action on clean pair (PASS + HTML)
+        uses: ./
+        with:
+          before: examples/before.jsonl
+          after: examples/before.jsonl
+          html_out: /tmp/cd-action-clean.html
+      - name: Verify action-generated script-free HTML report
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          html = pathlib.Path("/tmp/cd-action-clean.html").read_text(encoding="utf-8")
+          assert 'class="timeline"' in html
+          assert "<script" not in html
+          print("ConsentDiff action dogfood verified")
+          PY

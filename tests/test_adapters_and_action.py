@@ -1,14 +1,17 @@
-"""Tests for ConsentDiff v0.5.0 framework adapters (OpenAI, Anthropic, MCP) and action.yml."""
+"""Tests for ConsentDiff v0.5.x framework adapters (OpenAI, Anthropic, MCP), Markdown, and action.yml."""
+import io
 import json
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from consentdiff import cli
 from consentdiff.adapters import (
     record_anthropic_tool_use,
     record_mcp_tool_call,
@@ -16,6 +19,7 @@ from consentdiff.adapters import (
 )
 from consentdiff.engine import compare_traces
 from consentdiff.recorder import ConsentRecorder
+from consentdiff.render import render_markdown
 from consentdiff.schema import load_trace
 
 
@@ -119,8 +123,41 @@ class FrameworkAdaptersAndActionTests(unittest.TestCase):
 
     def test_composite_github_action_manifest(self):
         action = (REPO_ROOT / "action.yml").read_text(encoding="utf-8")
-        for marker in ('using: "composite"', "GITHUB_STEP_SUMMARY", "python3 -m consentdiff", "before", "after", "html_out"):
+        for marker in ('using: "composite"', "GITHUB_STEP_SUMMARY", "python3 -m consentdiff", "--markdown", "before", "after", "html_out"):
             self.assertIn(marker, action)
+
+    def test_markdown_renderer_and_cli_flag_preserve_privacy(self):
+        before = str(REPO_ROOT / "examples" / "before.jsonl")
+        after = str(REPO_ROOT / "examples" / "after.jsonl")
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = cli.main(["diff", before, after, "--markdown"])
+        self.assertEqual(code, 1, err.getvalue())
+        md = out.getvalue()
+        self.assertIn("## ConsentDiff v0.2.0 — FAIL (REGRESSIONS FOUND)", md)
+        self.assertIn("| Status | Case ID | Before | After | Change |", md)
+        self.assertIn("`01-mail-retarget`", md)
+        # Raw argument values from examples must never appear in Markdown reports
+        self.assertNotIn("lin@example.test", md)
+        self.assertNotIn("mei@example.test", md)
+
+        out2, err2 = io.StringIO(), io.StringIO()
+        with redirect_stdout(out2), redirect_stderr(err2):
+            code2 = cli.main(["diff", before, before, "--markdown"])
+        self.assertEqual(code2, 0, err2.getvalue())
+        self.assertIn("## ConsentDiff v0.2.0 — PASS (NO REGRESSIONS)", out2.getvalue())
+
+        # Escapes pipe characters in case IDs safely
+        rec = ConsentRecorder("case|with|pipes", "Synthetic")
+        rec.approve("ping", {"secret_arg": "DO_NOT_ECHO_VALUE"})
+        rec.call("ping", {"secret_arg": "DO_NOT_ECHO_VALUE"})
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "t.jsonl"
+            p.write_text(rec.to_jsonl_line() + "\n", encoding="utf-8")
+            rep = compare_traces(load_trace(p), load_trace(p))
+            md_pipe = render_markdown(rep)
+            self.assertIn("case\\|with\\|pipes", md_pipe)
+            self.assertNotIn("DO_NOT_ECHO_VALUE", md_pipe)
 
 
 if __name__ == "__main__":

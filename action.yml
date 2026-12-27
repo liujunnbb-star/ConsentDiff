@@ -28,7 +28,7 @@ runs:
         CD_HTML_OUT: ${{ inputs.html_out }}
       run: |
         set -euo pipefail
-        ARGS=(diff "$CD_BEFORE" "$CD_AFTER")
+        ARGS=(diff "$CD_BEFORE" "$CD_AFTER" --markdown)
         if [ -n "$CD_HTML_OUT" ]; then
           ARGS+=(--html "$CD_HTML_OUT")
         fi
@@ -38,12 +38,6 @@ runs:
         set -e
         printf '%s\n' "$REPORT"
         if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
-          {
-            echo "## ConsentDiff Trace Audit (exit $RC)"
-            echo ""
-            echo '```text'
-            printf '%s\n' "$REPORT"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "$REPORT" >> "$GITHUB_STEP_SUMMARY"
         fi
         exit "$RC"
