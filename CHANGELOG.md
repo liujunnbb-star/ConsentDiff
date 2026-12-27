@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows a si
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-28
+
+### Added
+
+- Reusable composite GitHub Action (`action.yml`) to diff `before` and `after` traces in pull requests, write redacted text reports to `$GITHUB_STEP_SUMMARY`, and fail CI on consent regressions.
+- Zero-dependency framework call adapters in `consentdiff/adapters.py`: `record_openai_tool_calls` (OpenAI Chat & Responses), `record_anthropic_tool_use` (Anthropic/Claude `tool_use` blocks), and `record_mcp_tool_call` (MCP JSON-RPC `tools/call`) with atomic strict-JSON validation.
+
 ## [0.4.0] - 2026-12-28
 
 ### Added

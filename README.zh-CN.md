@@ -229,7 +229,7 @@ python3 -m consentbench recompute
 
 - **轨迹格式：** UTF-8 JSONL，每行一个案例对象：`id`（唯一、无敏感信息）、可选 `description`、有序 `events`（`approve` / `revoke` / `call`）、可选 `expected_successful_calls`。限制：仅有限数字、32 层嵌套、20 个字段路径。完整 schema 见[中文指南](docs/guide.zh-CN.md#数据格式)。
 - **审计边界：** 只认已记录的事件；授权必须来自应用可信确认路径；报告的是调用尝试而非执行结果；只支持一次性授权；工具不拦截也不重试调用。
-- **安装与智能体 Skill：** 可通过 `pip install .` 安装零依赖命令行（提供 `consentdiff` 与 `consentbench` 命令），或把 [`skills/consent-diff`](skills/consent-diff/SKILL.md) 复制到 `~/.codex/skills` / `.claude/skills` 直接使用 `$consent-diff`。
+- **安装、CI Action 与智能体 Skill：** 可通过 `pip install .` 安装零依赖命令行，直接复用 GitHub Action（[`action.yml`](action.yml)），用 [`consentdiff/adapters.py`](consentdiff/adapters.py) 接入 OpenAI / Anthropic / MCP 工具调用载荷，或把 [`skills/consent-diff`](skills/consent-diff/SKILL.md) 复制到 `~/.codex/skills` / `.claude/skills` 调用 `$consent-diff`。
 - **文档：** [中文指南](docs/guide.zh-CN.md) · [English guide](docs/guide.md) · [ConsentBench 中文](consentbench/README.zh-CN.md) · [CHANGELOG](CHANGELOG.md) · [CONTRIBUTING](CONTRIBUTING.md)。
 - **测试：** `python3 -m unittest discover -s tests -v`（仅标准库；未安装可选环境时 LangGraph 测试自动跳过）。
 

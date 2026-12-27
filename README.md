@@ -229,7 +229,7 @@ Method, tables, the `cb-085` regression and limits: [`consentbench/README.md`](c
 
 - **Trace format:** UTF-8 JSONL, one case object per line: `id` (unique, non-sensitive), optional `description`, ordered `events` (`approve` / `revoke` / `call`), optional `expected_successful_calls`. Limits: finite numbers only, 32 nesting levels, 20 field paths. Full schema: [guide](docs/guide.md#trace-schema-jsonl).
 - **Audit boundaries:** only recorded events count; approvals must come from the app's trusted confirmation path; reports describe attempts, not execution; one-shot grants only; the tool never blocks or retries calls.
-- **Install & Agent Skill:** install the zero-dependency CLI with `pip install .` (exposes `consentdiff` and `consentbench`), or copy [`skills/consent-diff`](skills/consent-diff/SKILL.md) into `~/.codex/skills` or `.claude/skills` to invoke `$consent-diff` from coding agents.
+- **Install, CI Action & Agent Skill:** install the zero-dependency CLI with `pip install .`, drop the reusable GitHub Action ([`action.yml`](action.yml)) into PR CI, use [`consentdiff/adapters.py`](consentdiff/adapters.py) for OpenAI / Anthropic / MCP call recording, or copy [`skills/consent-diff`](skills/consent-diff/SKILL.md) into `~/.codex/skills` or `.claude/skills`.
 - **Docs:** [English guide](docs/guide.md) · [中文指南](docs/guide.zh-CN.md) · [ConsentBench](consentbench/README.md) · [CHANGELOG](CHANGELOG.md) · [CONTRIBUTING](CONTRIBUTING.md).
 - **Tests:** `python3 -m unittest discover -s tests -v` (standard library only; LangGraph tests skip without the optional environment).
 

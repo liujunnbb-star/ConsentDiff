@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "consentdiff"
-version = "0.4.0"
+version = "0.5.0"
 description = "Offline consent-drift audit CLI, LangGraph integration, and bilingual synthetic benchmark for AI agent tool calls."
 readme = "README.md"
 license = { file = "LICENSE" }

@@ -12,7 +12,7 @@ class PackagingAndSkillTests(unittest.TestCase):
         pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
         for expected in (
             'name = "consentdiff"',
-            'version = "0.4.0"',
+            'version = "0.5.0"',
             'requires-python = ">=3.8"',
             'consentdiff = "consentdiff.cli:main"',
             'consentbench = "consentbench.cli:main"',
