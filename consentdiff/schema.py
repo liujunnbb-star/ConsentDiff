@@ -298,6 +298,8 @@ def load_trace(path: Any) -> List[Case]:
     MAX_NESTING_DEPTH are rejected as invalid input.
     """
     display = os.fspath(path)
+    if os.path.isdir(display):
+        raise InputError("%s: is a directory, expected a JSONL file" % display)
     try:
         with open(display, "r", encoding="utf-8-sig") as handle:
             content = handle.read()

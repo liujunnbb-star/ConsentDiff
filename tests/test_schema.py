@@ -44,7 +44,7 @@ class TraceFileTestCase(unittest.TestCase):
 
     def write_raw(self, text, name="trace.jsonl"):
         path = self.dir / name
-        path.write_text(text, encoding="utf-8")
+        path.write_bytes(text.encode("utf-8"))
         return path
 
     def assert_input_error(self, path, *fragments):

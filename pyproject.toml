@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "consentdiff"
+version = "0.4.0"
+description = "Offline consent-drift audit CLI, LangGraph integration, and bilingual synthetic benchmark for AI agent tool calls."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.8"
+authors = [
+  { name = "liujunnbb-star" }
+]
+keywords = [
+  "ai-agents",
+  "agent-safety",
+  "agent-evaluation",
+  "tool-calling",
+  "human-in-the-loop",
+  "langgraph",
+  "regression-testing",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.8",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = []
+
+[project.optional-dependencies]
+langgraph = [
+  "langgraph>=1.2.25,<2.0",
+  "langchain-core>=1.4.7,<2.0",
+]
+
+[project.scripts]
+consentdiff = "consentdiff.cli:main"
+consentbench = "consentbench.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/liujunnbb-star/ConsentDiff"
+Documentation = "https://liujunnbb-star.github.io/ConsentDiff/"
+Repository = "https://github.com/liujunnbb-star/ConsentDiff"
+Changelog = "https://github.com/liujunnbb-star/ConsentDiff/blob/main/CHANGELOG.md"
+
+[tool.setuptools.packages.find]
+include = ["consentdiff*", "consentbench*"]
+exclude = ["tests*", "docs*", "examples*", "skills*"]
+
+[tool.setuptools.package-data]
+consentbench = [
+  "data/*.jsonl",
+  "data/*.json",
+  "prompts/*.txt",
+  "prompts/*.json",
+  "results/*.json",
+  "results/*.jsonl",
+  "results/*.md",
+  "results/bridge_example/*",
+]

@@ -1,0 +1,4 @@
+interface:
+  display_name: "ConsentDiff"
+  short_description: "Diff agent traces offline to catch tool calls drifting from user approvals"
+  default_prompt: "Use $consent-diff to compare these before/after agent trace JSONL files for approval-drift regressions and generate an offline HTML report."
