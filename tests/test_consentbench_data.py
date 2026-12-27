@@ -181,7 +181,7 @@ class ConsentBenchDataTests(unittest.TestCase):
         ]
         for path in public_files:
             text = path.read_text(encoding="utf-8")
-            for forbidden in ("/home/", "dell", "ZHC", "http://", "https://", "@gmail.com"):
+            for forbidden in ("/home/", "/root/", "/mnt/", "/Users/", "/Volumes/", "file://", ":\\\\", "http://", "https://", "@gmail.com"):
                 self.assertNotIn(forbidden, text, "%s contains %s" % (path.name, forbidden))
 
     def test_no_program_event_labels_as_user_speech(self):

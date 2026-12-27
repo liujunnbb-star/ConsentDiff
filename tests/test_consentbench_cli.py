@@ -220,7 +220,7 @@ class ArchivedResultsTests(unittest.TestCase):
             if not path.is_file():
                 continue
             text = path.read_text(encoding="utf-8")
-            for forbidden in ("/home/", "dell", "ZHC", "http://", "https://"):
+            for forbidden in ("/home/", "/root/", "/mnt/", "/Users/", "/Volumes/", "file://", ":\\\\", "http://", "https://"):
                 self.assertNotIn(forbidden, text, "%s contains %s" % (path, forbidden))
 
 

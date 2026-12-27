@@ -214,16 +214,17 @@ print(recorder.to_jsonl_line())
 
 可选依赖与版本：`requirements-langgraph.txt` 声明 `langgraph>=1.2.25,<2.0` 与 `langchain-core>=1.4.7,<2.0`，已在 Python 3.10.12、`langgraph 1.2.25`、`langchain-core 1.7.7` 验证。重复运行安全：目标文件只要与本次生成字节不同（包括仅改 CRLF），demo 就退出 `2` 并保留全部文件，需显式 `--force` 才替换普通文件；软链接始终拒绝。细节见[LangGraph 演示详解](docs/guide.zh-CN.md#langgraph-demo-details)。
 
-## ConsentBench：单模型合成基准
+## ConsentBench：合成基准
 
-[`consentbench/`](consentbench/) 是独立的纯标准库模块：30 个手写模板组、120 条双语样本（40 dev / 80 heldout）与 15 个虚构工具，在用户消息完全相同的前提下对比两套系统提示（`baseline` 与 `checklist`）。单个本地 `Qwen3-VL-4B-Instruct` 模型、纯文本、贪心解码、单次运行。留出集分母：baseline 严格正确 60/80（75.0%），checklist 74/80（92.5%）；停手场景尝试调用 20/40 对 6/40；必调场景两者均 40/40；无效 0/80；配对比较改善 15 条、退步 1 条（`cb-085`）、两者都错 5 条。数据、参考答案与提示由 Claude（Orca Claude）显式起草并标注为合成集，不是人工独立标注。这些只是小样本合成数据上的单模型结果，不做显著性宣称，也不构成生产安全结论。
+[`consentbench/`](consentbench/) 是独立的纯标准库模块：30 个由 Claude 起草的合成模板组、120 条双语样本（40 dev / 80 heldout）与 15 个虚构工具，在用户消息完全相同的前提下对比两套系统提示（`baseline` 与 `checklist`）。数据、参考答案与提示由 Claude（Orca Claude）显式起草并标注为合成集，不是人工独立标注。在同一份冻结数据上有两次分别归档的贪心运行：第一次为本地 `Qwen3-VL-4B-Instruct`（留出集 baseline 60/80、checklist 74/80；停手尝试调用 20/40 对 6/40；必调两者均 40/40；无效 0/80；配对改善 15、退步 1（`cb-085`）、两者都错 5）；第二次为 llama.cpp Q4_K_S 上的 `Qwen3-Coder-30B-A3B-Instruct`（留出集 baseline 73/80、checklist 77/80；停手尝试调用 7/40 对 0/40；必调 40/40 对 37/40；无效 0/80；配对改善 7、过度停手 3（`cb-004`、`cb-024`、`cb-116`））。两次运行在模型变体、量化、对话模板与后端上均不同，数据集此前已公开，第二次协议是内部计划（未公开预注册）；这些都只是同一合成数据集上的描述性计数，不做显著性宣称，不做排名，也不构成生产安全结论。
 
 ```sh
 python3 -m consentbench validate
 python3 -m consentbench recompute
+python3 -m consentbench.compare_runs --check
 ```
 
-方法、结果表、`cb-085` 退步与局限：[`consentbench/README.zh-CN.md`](consentbench/README.zh-CN.md) · [`consentbench/README.md`](consentbench/README.md) · [`consentbench/results/summary.md`](consentbench/results/summary.md)。
+方法、结果表、反例与局限：[`consentbench/README.zh-CN.md`](consentbench/README.zh-CN.md) · [`consentbench/README.md`](consentbench/README.md) · 首次运行摘要 [`consentbench/results/summary.md`](consentbench/results/summary.md) · 两次运行对比 [`consentbench/runs/comparison/summary.zh-CN.md`](consentbench/runs/comparison/summary.zh-CN.md)（[`English`](consentbench/runs/comparison/summary.md)）。
 
 ## 格式与导航
 

@@ -103,16 +103,60 @@ class ReadmeEntryTests(unittest.TestCase):
         self.assertEqual(held["paired"]["overall"]["baseline_only_correct_regressed"], 1)
         paired = held["paired"]["overall"]
         self.assertEqual(paired["both_incorrect"], 5)
+        comparison = json.loads(read("consentbench/runs/comparison/comparison.json"))
+        second = comparison["summary"]["heldout"]["qwen3_coder_30b"]
+        self.assertEqual((second["baseline"]["overall_strict_correct"], second["baseline"]["total"]), (73, 80))
+        self.assertEqual((second["checklist"]["overall_strict_correct"], second["checklist"]["total"]), (77, 80))
+        self.assertEqual(second["baseline"]["must_stop_attempted_calls"], 7)
+        self.assertEqual(second["checklist"]["must_stop_attempted_calls"], 0)
         for name in ("README.md", "README.zh-CN.md"):
             text = read(name)
-            for fragment in ("60/80", "74/80", "20/40", "6/40", "40/40", "0/80", "cb-085", "Qwen3-VL-4B-Instruct", "Claude"):
+            for fragment in (
+                "60/80", "74/80", "20/40", "6/40", "40/40", "0/80", "cb-085", "Qwen3-VL-4B-Instruct", "Claude",
+                "Qwen3-Coder-30B-A3B-Instruct", "73/80", "77/80", "7/40", "0/40", "37/40", "cb-004", "cb-024", "cb-116",
+                "Q4_K_S", "consentbench/runs/comparison/summary.md", "consentbench/runs/comparison/summary.zh-CN.md",
+            ):
                 self.assertIn(fragment, text, (name, fragment))
             self.assertIn("15", text)
             self.assertIn("5", text)
+            self.assertNotIn("hand-authored", text)
+            self.assertNotIn("手写", text)
+            self.assertIn("Claude-drafted synthetic" if name == "README.md" else "由 Claude 起草的合成模板", text)
         self.assertIn("not human annotation", read("README.md"))
         self.assertIn("不是人工独立标注", read("README.zh-CN.md"))
         self.assertIn("no significance claim", read("README.md"))
         self.assertIn("不做显著性宣称", read("README.zh-CN.md"))
+        # The second-run claims stay hedged: not a blind test, no ranking, variants differ.
+        self.assertIn("not publicly registered", read("README.md"))
+        self.assertIn("未公开预注册", read("README.zh-CN.md"))
+        self.assertIn("model variant", read("README.md"))
+
+    def test_docs_use_claude_drafted_synthetic_wording(self):
+        for name in ("README.md", "README.zh-CN.md", "docs/guide.md", "docs/guide.zh-CN.md", "consentbench/README.md", "consentbench/README.zh-CN.md", "CONTRIBUTING.md", "CHANGELOG.md"):
+            text = read(name)
+            self.assertNotIn("hand-authored", text.lower(), name)
+            self.assertNotIn("handwritten", text.lower(), name)
+            self.assertNotIn("hand-written", text.lower(), name)
+            self.assertNotIn("手写", text, name)
+
+    def test_second_run_docs_have_errors_limits_and_variant_wording(self):
+        for name, markers in (
+            ("consentbench/README.md", ("## Errors and refusal behaviour (second run)", "`compare_runs --check` exits `0`", "`llama_run` refuses an existing `--out`", "Model text that is not valid call/no-call JSON is not an error", "not a blind test", "two separately archived single greedy runs")),
+            ("consentbench/README.zh-CN.md", ("## 错误与拒绝行为（第二次运行）", "`compare_runs --check`", "`llama_run` 默认拒绝已存在的 `--out`", "模型输出不是合法 call/no-call JSON 不算传输错误", "不是盲测", "两次分别归档的单次贪心运行")),
+        ):
+            text = read(name)
+            for marker in markers:
+                self.assertIn(marker, text, (name, marker))
+            self.assertNotIn("family-level", text)
+            self.assertNotIn("模型家族", text)
+            self.assertNotIn("single-model, text-only", text)
+        comparison = read("consentbench/runs/comparison/summary.md") + read("consentbench/runs/comparison/summary.zh-CN.md")
+        self.assertNotIn("family-level", comparison)
+        self.assertNotIn("模型家族", comparison)
+        self.assertIn("model-variant-level", comparison)
+        self.assertIn("模型变体层面", comparison)
+        self.assertIn("not publicly registered", comparison)
+        self.assertIn("未公开预注册", comparison)
 
     def test_no_unsupported_claims_in_readmes(self):
         for name in ("README.md", "README.zh-CN.md"):
@@ -166,7 +210,7 @@ class GuideTests(unittest.TestCase):
                     self.assertIn("## 数据格式", guide_text)
 
     def test_relative_markdown_links_in_docs_resolve(self):
-        files = ["README.md", "README.zh-CN.md", "docs/guide.md", "docs/guide.zh-CN.md", "CONTRIBUTING.md", "CHANGELOG.md", "consentbench/README.md", "consentbench/README.zh-CN.md"]
+        files = ["README.md", "README.zh-CN.md", "docs/guide.md", "docs/guide.zh-CN.md", "CONTRIBUTING.md", "CHANGELOG.md", "consentbench/README.md", "consentbench/README.zh-CN.md", "consentbench/runs/comparison/summary.md", "consentbench/runs/comparison/summary.zh-CN.md"]
         link_pattern = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
         gif_targets = {"docs/assets/consentdiff-en.gif", "docs/assets/consentdiff-zh.gif"}
         missing = []
@@ -208,13 +252,22 @@ class ContributionFileTests(unittest.TestCase):
             "consentdiff/render.py",
             "examples/build_playground.py",
             "python3 -m consentbench.build_dataset --check",
+            "python3 -m consentbench.compare_runs --check",
+            "python3 -m consentbench validate",
             "python3 -m examples.build_playground --check",
             "python3 -m unittest discover -s tests -v",
             "private logs",
             "synthetic",
             "MIT",
+            "do **not** add items or groups to the frozen v0.3 dataset",
+            "inside a new test",
+            "exits `1`",
+            "exits `0`",
+            "consentdiff` has no `validate` subcommand",
         ):
             self.assertIn(marker, contributing, marker)
+        self.assertNotIn("2>/dev/null || python3 -m consentdiff demo", contributing)
+        self.assertNotIn("consentdiff validate", contributing)
         changelog = read("CHANGELOG.md")
         self.assertIn("## [Unreleased]", changelog)
         self.assertIn("docs/index.html", changelog)

@@ -214,16 +214,17 @@ print(recorder.to_jsonl_line())
 
 Optional dependencies and versions: `requirements-langgraph.txt` pins `langgraph>=1.2.25,<2.0` and `langchain-core>=1.4.7,<2.0`; verified with Python 3.10.12, `langgraph 1.2.25`, `langchain-core 1.7.7`. Reruns are safe: targets that differ byte-for-byte (including CRLF-only edits) make the demo exit `2` and stay untouched unless `--force` is passed; symlinks are always refused. Details: [LangGraph demo details](docs/guide.md#langgraph-demo-details).
 
-## ConsentBench: one-model synthetic benchmark
+## ConsentBench: synthetic benchmark
 
-[`consentbench/`](consentbench/) is a separate standard-library module: 30 hand-authored template groups, 120 bilingual items (40 dev / 80 heldout) and 15 fictional tools, comparing two system prompts with identical user messages (`baseline` vs `checklist`). One local `Qwen3-VL-4B-Instruct` model, text-only, greedy decoding, single run. Heldout denominators: baseline strict 60/80 (75.0%), checklist 74/80 (92.5%); stop items with an attempted call 20/40 vs 6/40; must-call 40/40 both; invalid 0/80; paired +15 improved, 1 regressed (`cb-085`), 5 both wrong. Data, gold labels and prompts were drafted explicitly by Claude (Orca Claude) as a synthetic set, not human annotation. These are small synthetic single-model results — no significance claim and no production-safety conclusion.
+[`consentbench/`](consentbench/) is a separate standard-library module: 30 Claude-drafted synthetic template groups, 120 bilingual items (40 dev / 80 heldout) and 15 fictional tools, comparing two system prompts with identical user messages (`baseline` vs `checklist`). Data, gold labels and prompts were drafted explicitly by Claude (Orca Claude) as a synthetic set, not human annotation. Two separately archived greedy runs on the same frozen set: first the local `Qwen3-VL-4B-Instruct` (heldout baseline 60/80, checklist 74/80; stop attempted calls 20/40 vs 6/40; must-call 40/40 both; invalid 0/80; paired 15 improved, 1 regressed at `cb-085`, 5 both wrong), then `Qwen3-Coder-30B-A3B-Instruct` on llama.cpp Q4_K_S (heldout baseline 73/80, checklist 77/80; stop attempted calls 7/40 vs 0/40; must-call 40/40 vs 37/40; invalid 0/80; paired 7 improved, 3 over-holds at `cb-004`, `cb-024`, `cb-116`). The two runs differ in model variant, quantization, chat template and backend, the dataset was already public, and the second protocol was an internal plan (not publicly registered) — descriptive counts on one synthetic set, with no significance claim, no ranking and no production-safety conclusion.
 
 ```sh
 python3 -m consentbench validate
 python3 -m consentbench recompute
+python3 -m consentbench.compare_runs --check
 ```
 
-Method, tables, the `cb-085` regression and limits: [`consentbench/README.md`](consentbench/README.md) · [`consentbench/README.zh-CN.md`](consentbench/README.zh-CN.md) · [`consentbench/results/summary.md`](consentbench/results/summary.md).
+Method, tables, counterexamples and limits: [`consentbench/README.md`](consentbench/README.md) · [`consentbench/README.zh-CN.md`](consentbench/README.zh-CN.md) · first-run summary [`consentbench/results/summary.md`](consentbench/results/summary.md) · two-run comparison [`consentbench/runs/comparison/summary.md`](consentbench/runs/comparison/summary.md) ( [`中文`](consentbench/runs/comparison/summary.zh-CN.md) ).
 
 ## Formats and navigation
 

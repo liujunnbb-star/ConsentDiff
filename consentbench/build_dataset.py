@@ -1,16 +1,16 @@
-"""Build ConsentBench data files from the hand-authored dataset_spec.
+"""Build ConsentBench data files from the Claude-drafted synthetic dataset_spec.
 
 Run from the repository root (standard library only):
 
     python3 -m consentbench.build_dataset
     python3 -m consentbench.build_dataset --check
 
-The builder renders trusted-app messages from the explicit hand-written
+The builder renders trusted-app messages from the explicit Claude-drafted
 per-group arguments, alternates variant/language order, applies a fixed
 deterministic shuffle, and assigns opaque item IDs. Gold labels come only
-from the explicit hand-authoring in dataset_spec.py (call variant -> the
-authored pending tool/args; stop variant -> no_call); no model and no
-ConsentDiff rule is used to derive them.
+from the explicit Claude-drafted values in dataset_spec.py (call variant ->
+the explicitly listed pending tool/args; stop variant -> no_call); no model
+and no ConsentDiff rule is used to derive them.
 """
 
 import argparse

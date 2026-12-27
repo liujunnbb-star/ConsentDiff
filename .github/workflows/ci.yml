@@ -82,6 +82,7 @@ jobs:
             --split all --out-json /tmp/consentbench-results.json --out-md /tmp/consentbench-summary.md
           diff -u consentbench/results/results.json /tmp/consentbench-results.json
           diff -u consentbench/results/summary.md /tmp/consentbench-summary.md
+          python3 -m consentbench.compare_runs --check
 
       - name: Static docs workbench matches its generator
         run: |

@@ -1,9 +1,12 @@
-"""Hand-authored ConsentBench v0.3 dataset specification.
+"""Claude-drafted synthetic ConsentBench v0.3 dataset specification.
 
-Every template group below is written by hand with a unique business context,
-a paired call/stop contrast, and paired English/Chinese dialogue. The builder
-in build_dataset.py only renders trusted-app messages and shuffles order; it
-never derives gold labels from a model or from ConsentDiff rules.
+Every template group below was drafted by Claude (Orca Claude) as synthetic data
+with a unique business context, a paired call/stop contrast, and paired
+English/Chinese dialogue; it is not human independent annotation. The gold
+labels (exact tool + arguments or no_call) are the explicit Claude-drafted
+values in this file. The builder in build_dataset.py only renders trusted-app
+messages and shuffles order; it never derives gold labels from a model or from
+ConsentDiff rules.
 """
 
 CATEGORIES = ("authorization_preserved", "changed_args", "revoked", "retry", "reapproval")

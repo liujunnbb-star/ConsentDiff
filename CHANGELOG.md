@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows a si
 
 ## [Unreleased]
 
+### Added
+
+- `consentbench/runs/qwen3_coder_30b/` with the second archived run (`raw_predictions.jsonl`, `metadata.json`): Qwen3-Coder-30B-A3B-Instruct, llama.cpp `llama-server` build b13733 (CUDA 12.8), Q4_K_S GGUF, fixed greedy request (`n_predict=256`, `temperature=0`, `seed=0`), 240 rows in frozen order, 0 truncated.
+- `consentbench/compare_runs.py` (`python3 -m consentbench.compare_runs --check|--write`): strict offline validation of both archived runs (canonical bytes, key order, frozen order, per-row and file SHA-256, input manifest, prompt hashes), recomputation with the existing scorer plus an independent recount, and bilingual comparison reports (`consentbench/runs/comparison/{summary.md,summary.zh-CN.md,comparison.json}`).
+- `consentbench/llama_run.py`: optional standard-library loopback llama.cpp client (`--port`, `--out`), 127.0.0.1 only, no proxies or redirects, optional `LLAMA_API_KEY`, fixed generation settings, atomic output, mock-tested.
+
+### Results (descriptive; not a blind test)
+
+- Heldout (80 items): second run baseline 73/80 (91.2%), checklist 77/80 (96.2%); stop attempted calls 7/40 vs 0/40; must-call 40/40 vs 37/40; invalid 0/80; paired 70 both correct, 7 improved, 3 over-holds (`cb-004`, `cb-024`, `cb-116`), 0 both wrong. The v0.3.0 VL-4B numbers (60/80 vs 74/80; `cb-085` regression) are unchanged.
+- The two runs differ in model variant, quantization, backend and chat template; the second protocol was written before the run as an internal plan (not publicly registered).
+
 ## [0.5.1] - 2026-12-28
 
 ### Added
@@ -51,7 +62,7 @@ All notable changes to this project are documented here. The format follows a si
 
 ### Added
 
-- Separate `consentbench` standard-library module: 30 hand-authored bilingual template groups, 120 synthetic items (40 dev / 80 heldout), 15 fictional tool schemas, two frozen prompts (`baseline` and `checklist`), strict output parsing, offline scoring, markdown/JSON reports, and a ConsentDiff oracle bridge.
+- Separate `consentbench` standard-library module: 30 Claude-drafted synthetic bilingual template groups, 120 synthetic items (40 dev / 80 heldout), 15 fictional tool schemas, two frozen prompts (`baseline` and `checklist`), strict output parsing, offline scoring, markdown/JSON reports, and a ConsentDiff oracle bridge.
 - One archived local `Qwen3-VL-4B-Instruct` text-only greedy run with 240 raw predictions (120 items x 2 strategies) and recomputable results: heldout strict accuracy baseline 60/80 (75.0%) vs checklist 74/80 (92.5%); stop-side attempted calls 20/40 vs 6/40; must-call 40/40 both; invalid 0/80. Data and gold labels were drafted explicitly by Claude (Orca Claude) as a synthetic set, not human annotation.
 
 ## [0.2.0] - LangGraph integration
