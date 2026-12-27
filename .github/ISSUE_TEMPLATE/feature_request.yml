@@ -1,0 +1,40 @@
+name: Feature or contribution idea
+description: Suggest a small improvement or pick one of the good-first contributions.
+title: "idea: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ConsentDiff stays small and offline. Ideas that add network calls, telemetry or real-tool execution are out of scope. Do not include private logs or personal data.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to review or automate?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Keep it minimal and point to the files or commands involved.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - consentdiff CLI / engine
+        - Static workbench (docs/index.html)
+        - LangGraph demo (optional dependencies)
+        - ConsentBench
+        - Documentation
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: This idea uses synthetic examples only and fits the offline, standard-library-first design.
+          required: true

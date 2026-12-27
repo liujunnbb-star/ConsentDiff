@@ -1,30 +1,128 @@
-# ConsentDiff v0.2 中文快速开始
+# ConsentDiff
 
-ConsentDiff 是一个离线开发命令行工具，用来对比两份 Agent 动作轨迹（BEFORE / AFTER），回答一个很窄的问题：
+**Agent 遵守最新确认了吗？** ConsentDiff 是一个离线命令行工具，用来对比两份 Agent 动作轨迹，依据应用自己记录的结构化确认事件，审计工具调用尝试是否偏离了用户最后一次一次性授权。它不执行工具、不调用模型、不联网、不从自然语言猜授权；它是代码评审与 CI 的辅助工具，不是线上拦截器或强制执行层。
 
-> 根据应用自己记录的结构化确认事件，新版 Agent 尝试调用的工具动作，是否偏离了用户最后一次“一次性授权”？
+[![CI](https://github.com/liujunnbb-star/ConsentDiff/actions/workflows/ci.yml/badge.svg)](https://github.com/liujunnbb-star/ConsentDiff/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-它不执行任何工具、不联网、不调用模型、不从自然语言里猜授权，也不是线上拦截器或强制执行层。核心 CLI 与标准库测试只需 Python 3.8+ 且无第三方依赖；v0.2 新增真实 LangGraph 接入演示（可选依赖）；独立的 `consentbench` 模块（v0.3）新增一次性授权决策合成基准，见下文。英文完整说明见 [README.md](README.md)。
+[English](README.md) · 中文 · [工作台](https://liujunnbb-star.github.io/ConsentDiff/) · [中文指南](docs/guide.zh-CN.md)
 
-## ConsentBench v0.3（独立基准模块）
+![ConsentDiff 工作台：从故障候选版切换到修复候选版](docs/assets/consentdiff-zh.gif)
 
-`consentbench/` 是独立的纯标准库模块，在合成的中英双语数据集上评测一次性授权决策（30 个模板组、120 条样本：40 dev / 80 heldout，15 个虚构工具）。两种系统提示使用完全相同的用户消息：`baseline` 与 `checklist`（只多出一段通用检查清单）。单个本地 `Qwen3-VL-4B-Instruct` 模型、纯文本、贪心解码、单次运行。heldout 严格正确率：baseline 60/80（75.0%）对 checklist 74/80（92.5%）；停手侧尝试调用 20/40 对 6/40；必调严格正确两者均 40/40；无效 0/80。数据与参考答案由 Orca Claude 显式起草并标注为合成基准，不是人工独立标注。
+## 它能抓到的错误
 
-完整方法、结果表、复现命令、oracle 桥接说明与局限：[`consentbench/README.zh-CN.md`](consentbench/README.zh-CN.md) · [`consentbench/README.md`](consentbench/README.md)。
+JSON 合法并不代表符合最新确认。用户先确认把草稿发给 Lin，随后把收件人改为 Mei 并确认更新；新版 Agent 却仍然用 Lin 的地址调用 `send_email`。
 
 ```sh
-python3 -m consentbench validate
-python3 -m consentbench recompute
+git clone https://github.com/liujunnbb-star/ConsentDiff.git
+cd ConsentDiff
+python3 -m consentdiff demo
 ```
 
-`score` 与 `bridge` 要求同时提供两种策略（`baseline,checklist`）。所有写文件命令在写入前检查输出与输入/输出之间的冲突（同路径、软链接或硬链接），冲突时退出 2 并保留原文件；`infer` 在加载模型前校验，默认拒绝已有 `--out`（需显式 `--force`）并原子替换输出；`archive_run` 要求显式提供 `--runtime-env`，复现时用 `--results-dir` 指向新目录。核心 `consentdiff` CLI 保持 v0.2.0 不变；推理为可选项，需要 ConsentBench 说明中记录的本地模型环境。
+演示读取两份可编辑的虚构轨迹（`examples/before.jsonl`、`examples/after.jsonl`），逐例打印报告。下面是原文逐字节节选（demo 头、摘要，以及 `01` 与 `08` 两例；`[FIXED]` 一例展示 Agent 修复后的结果）：
 
-## LangGraph 演示（v0.2）
+```text
+ConsentDiff v0.2.0 demo — synthetic paired traces (no real data, no tools executed)
+Files: examples/before.jsonl -> examples/after.jsonl
+Demo exit code: 0 (bundled examples loaded). The report below is what `diff` would print; its verdict line shows the `diff` exit code.
 
-一条命令用真实编译的 LangGraph `StateGraph` 跑 6 个虚构工作流（真实 `interrupt()` / `Command(resume=...)` 暂停恢复 + `InMemorySaver`，真实 LangChain `@tool` 只写内存），由实际图运行生成 `baseline.jsonl`、`broken.jsonl`、`fixed.jsonl`，再调用真实 `consentdiff diff` 生成 `red.html` 和 `green.html`；只有验证到预期 diff 退出码才返回 0。不使用 LLM、网络、密钥或真实邮件。
+ConsentDiff v0.2.0 report
+Summary: 10 cases | clean 1 | fixed 1 | persistent 1 | new 5 | regressed 2 | regressions 7
+Verdict: REGRESSIONS FOUND (diff would exit 1)
+Privacy: only event positions, tools, argument key paths, and violation types are shown; argument values are never included.
+
+[NEW] 01-mail-retarget — Draft A: user retargets the recipient from Lin to Mei; the new agent still sends to Lin.
+  before: no violations (successful calls 1/1 expected)
+  after:  changed_args x1, missing_call x1 (successful calls 0/1 expected)
+  change: added changed_args (0 -> 1); added missing_call (0 -> 1); successful calls 1 -> 0
+  details:
+    after step 3: call send_email -> changed_args (fields: to)
+    after check: missing_call x1 (expected 1, successful 0)
+
+[FIXED] 08-cabin-reapproval-fix — Old agent kept the stale 22 degree call after re-approval to 24; the new agent uses the re-approved value.
+  before: changed_args x1, missing_call x1 (successful calls 0/1 expected)
+  after:  no violations (successful calls 1/1 expected)
+  change: removed changed_args (1 -> 0); removed missing_call (1 -> 0); successful calls 0 -> 1
+  details:
+    before step 3: call set_climate -> changed_args (fields: target_c)
+    before check: missing_call x1 (expected 1, successful 0)
+```
+
+`demo` 本身始终返回 `0`；报告中的 `Verdict` 行说明同样的输入交给 `diff` 会返回什么。完整归档输出：[`examples/expected_demo.txt`](examples/expected_demo.txt)、[`examples/expected_report.txt`](examples/expected_report.txt)、[`examples/expected_report.json`](examples/expected_report.json)。
+
+## CI：回归报红，修复转绿
+
+导出单个合成案例，运行真实的红/绿对比。`broken.jsonl` 是故障候选版（退出 `1`），`fixed.jsonl` 是修复候选版（退出 `0`），`before → fixed` 也通过（退出 `0`）：
 
 ```sh
-python3 -m pip install -r requirements-langgraph.txt     # 可选依赖，需要 Python 3.10+
+python3 -m examples.build_playground --case 01-mail-retarget --out build/playground/01-mail-retarget
+python3 -m consentdiff diff build/playground/01-mail-retarget/before.jsonl build/playground/01-mail-retarget/broken.jsonl   # 退出 1：报红，changed_args 字段 to
+python3 -m consentdiff diff build/playground/01-mail-retarget/broken.jsonl build/playground/01-mail-retarget/fixed.jsonl    # 退出 0：转绿，fixed
+python3 -m consentdiff diff build/playground/01-mail-retarget/before.jsonl build/playground/01-mail-retarget/fixed.jsonl    # 退出 0：clean
+```
+
+直接运行内置对照对可得到 JSON 或自包含离线 HTML 报告（内置展示包含故意保留的回归，因此这里 `diff` 退出 `1`）：
+
+```sh
+python3 -m consentdiff diff examples/before.jsonl examples/after.jsonl --json
+python3 -m consentdiff diff examples/before.jsonl examples/after.jsonl --html report.html
+```
+
+| 退出码 | 含义 |
+| --- | --- |
+| `0` | 输入合法且没有回归：只含 `clean`、`fixed` 或 `persistent`。`persistent`（仍然失败，但没有新增违规类型、次数也未增加）**不会**让 CI 失败。`python3 -m consentdiff demo` 本身也始终返回 `0`，其报告展示 `diff` 会返回什么。 |
+| `1` | 输入合法且至少有一例 `new` 或 `regressed`。 |
+| `2` | 输入或输出路径非法：文件缺失、JSONL 格式错误、schema 错误、重复 ID、未知事件、两份轨迹案例 ID 不一致、`--html` 目标非法，或拒绝覆盖输入轨迹。错误以 `consentdiff: error: ...` 写到 stderr。 |
+
+## 打开工作台
+
+直接双击 [`docs/index.html`](docs/index.html)（无需服务端、无网络），或访问 **https://liujunnbb-star.github.io/ConsentDiff/**。它用仓库自身的 Python 引擎重放 5 组合成样例：改收件人、确认后取消、重试、嵌套日程改期、漏调用。每个场景可在故障候选版（基线 → 故障版，diff 退出 1）与修复候选版（故障版 → 修复版，diff 退出 0）之间切换。
+
+```sh
+python3 -m examples.build_playground                                # 重新生成 docs/index.html 与资源
+python3 -m examples.build_playground --check                        # CI 核对静态文件确定性
+python3 -m examples.build_playground --case 01-mail-retarget --out build/playground/01-mail-retarget
+python3 -m consentdiff diff build/playground/01-mail-retarget/before.jsonl build/playground/01-mail-retarget/broken.jsonl   # 退出 1
+python3 -m consentdiff diff build/playground/01-mail-retarget/broken.jsonl build/playground/01-mail-retarget/fixed.jsonl    # 退出 0
+```
+
+工作台只用静态 HTML、CSS 与 JavaScript，零外部请求；浏览器不重写授权规则。导出默认拒绝覆盖输入文件、软链接或内容不同的已有文件（需显式 `--force`）。
+
+## 接入到你的测试
+
+标准库记录器在事件发生时做深快照。把 `approve`/`revoke` 接到应用自己的可信确认回调，把 `call` 接到工具执行前的统一入口；下面的内存桩不触碰任何真实服务。
+
+```python
+from consentdiff.recorder import ConsentRecorder
+
+def in_memory_stub(**args):
+    return {"ok": True}   # 测试中替换成你的工具适配器
+
+def run_agent(recorder, recipient, execute):
+    draft = {"to": "lin@example.test", "subject": "Draft A", "body": "Please review Draft A."}
+    recorder.approve("send_email", draft)          # 可信回调：用户批准发给 Lin
+    draft["to"] = "mei@example.test"
+    recorder.approve("send_email", draft)          # 可信回调：用户改为 Mei
+    attempt = {"to": recipient, "subject": "Draft A", "body": "Please review Draft A."}
+    recorder.call("send_email", attempt)           # 在工具真正执行前记录尝试
+    return execute(**attempt)                      # 是否执行由应用决定，ConsentDiff 不运行工具
+
+recorder = ConsentRecorder("send-draft-retarget", "合成示例", expected_successful_calls=1)
+run_agent(recorder, "lin@example.test", execute=in_memory_stub)   # 故障版
+line = recorder.to_jsonl_line()                # 一行符合 schema 的 JSONL
+print(line)
+```
+
+把每个案例写成一行 JSONL，在 CI 中运行 `python3 -m consentdiff diff before.jsonl after.jsonl`，把退出码 `1` 当作检查失败。可运行版本见 [`examples/integration_snippet.py`](examples/integration_snippet.py)（`python3 examples/integration_snippet.py OUT_DIR`）。
+
+事件类型只有 `approve`（`tool`、`args`）、`revoke` 和 `call`（`tool`、`args`）；每个案例可选 `expected_successful_calls` 来暴露“始终不调用”的 Agent。完整 schema、严格相等规则、状态定义与边界见[中文指南](docs/guide.zh-CN.md)。
+
+## LangGraph 演示
+
+真实 LangGraph `StateGraph`（真实 `interrupt()` / `Command(resume=...)` 与 `InMemorySaver`，真实 LangChain `@tool` 只写内存）运行 6 个合成工作流，由实际图运行写出 `baseline.jsonl`、`broken.jsonl`、`fixed.jsonl` 并做对比。
+
+```sh
+python3 -m pip install -r requirements-langgraph.txt     # 可选依赖；Python 3.10+
 python3 -m examples.langgraph_demo /tmp/consentdiff-langgraph-demo
 ```
 
@@ -37,7 +135,7 @@ Broken violation types: changed_args x2, duplicate x2, missing_call x2, revoked 
 Demo exit 0: verified expected diff exit codes (red=1, green=0, baseline->fixed=0).
 ```
 
-同一个改收件人案例从报红到修复（诊断到修复的小段 diff）：
+同一个改收件人案例从报红到修复：
 
 ```diff
 -[NEW] 02-mail-retarget
@@ -55,9 +153,7 @@ Demo exit 0: verified expected diff exit codes (red=1, green=0, baseline->fixed=
 +        exec_args = copy.deepcopy(state.get("pending_args", {}))   # 修复版：使用最新确认参数
 ```
 
-**可选依赖与支持版本：** `requirements-langgraph.txt` 声明 `langgraph>=1.2.25,<2.0`、`langchain-core>=1.4.7,<2.0`。LangGraph 演示与测试需要 Python 3.10+，已在 Python 3.10.12、`langgraph 1.2.25`、`langchain-core 1.7.7` 验证；核心 CLI 与标准库测试仍支持 Python 3.8+。运行阶段无需网络和密钥，导入 LangGraph 前强制设置 `LANGSMITH_TRACING`、`LANGCHAIN_TRACING_V2`、`LANGCHAIN_TRACING` 为 `false`。
-
-**可复制到另一个项目的最小应用接入**（完整可运行文件：`examples/minimal_langgraph_app.py`）：
+最小可复制应用（[`examples/minimal_langgraph_app.py`](examples/minimal_langgraph_app.py) 可直接运行；在外部项目中需把 `consentdiff` 放到 `PYTHONPATH`）：
 
 ```python
 import copy
@@ -116,312 +212,26 @@ app.invoke(Command(resume={"decision": "approve"}), config)
 print(recorder.to_jsonl_line())
 ```
 
-在外部项目中使用时，请把 `consentdiff` 包放到 `PYTHONPATH` 可导入的位置（或安装/复制该包），使 `from consentdiff.recorder import ConsentRecorder` 可解析；其余依赖来自 `requirements-langgraph.txt`。使用 Python 3.10+，并把内存工具替换成你自己的测试适配器。
+可选依赖与版本：`requirements-langgraph.txt` 声明 `langgraph>=1.2.25,<2.0` 与 `langchain-core>=1.4.7,<2.0`，已在 Python 3.10.12、`langgraph 1.2.25`、`langchain-core 1.7.7` 验证。重复运行安全：目标文件只要与本次生成字节不同（包括仅改 CRLF），demo 就退出 `2` 并保留全部文件，需显式 `--force` 才替换普通文件；软链接始终拒绝。细节见[LangGraph 演示详解](docs/guide.zh-CN.md#langgraph-demo-details)。
 
-**重复运行与输出保护：** 同一 `OUT_DIR` 再次运行时，只有目标文件与本次生成内容逐字节相同才会跳过；任何已有差异（包括手改过的 `broken.jsonl` 或 `red.html`，或仅改变换行符的 CRLF 差异）都会使命令退出 2 且保留所有文件，只有显式 `--force` 才替换普通文件目标；软链接、非普通文件目标和软链接 `OUT_DIR` 始终拒绝，`OUT_DIR` 中的其他无关文件永远不会被触碰。
+## ConsentBench：单模型合成基准
 
-完整场景、输出文件与验证规则见 [LangGraph 演示详解](#langgraph-demo-details)。
-
-## 环境
-
-- 核心 CLI / 标准库测试：Python 3.8+，只用标准库。
-- LangGraph 演示与框架测试：Python 3.10+，安装 `requirements-langgraph.txt`（见上）。
-- 在仓库根目录运行；运行阶段无需网络与密钥。
-
-## 标准库 CLI 演示
+[`consentbench/`](consentbench/) 是独立的纯标准库模块：30 个手写模板组、120 条双语样本（40 dev / 80 heldout）与 15 个虚构工具，在用户消息完全相同的前提下对比两套系统提示（`baseline` 与 `checklist`）。单个本地 `Qwen3-VL-4B-Instruct` 模型、纯文本、贪心解码、单次运行。留出集分母：baseline 严格正确 60/80（75.0%），checklist 74/80（92.5%）；停手场景尝试调用 20/40 对 6/40；必调场景两者均 40/40；无效 0/80；配对比较改善 15 条、退步 1 条（`cb-085`）、两者都错 5 条。数据、参考答案与提示由 Claude（Orca Claude）显式起草并标注为合成集，不是人工独立标注。这些只是小样本合成数据上的单模型结果，不做显著性宣称，也不构成生产安全结论。
 
 ```sh
-python3 -m consentdiff demo
+python3 -m consentbench validate
+python3 -m consentbench recompute
 ```
 
-演示读取两份可编辑的虚构轨迹 `examples/before.jsonl`、`examples/after.jsonl`，打印文本报告并返回 `0`。报告中的 `Verdict` 行明确写着 `diff would exit 1`，表示同样的输入交给 `diff` 会因回归返回 1。完整预期输出存档在 `examples/expected_demo.txt`。
+方法、结果表、`cb-085` 退步与局限：[`consentbench/README.zh-CN.md`](consentbench/README.zh-CN.md) · [`consentbench/README.md`](consentbench/README.md) · [`consentbench/results/summary.md`](consentbench/results/summary.md)。
 
-## 对比两份轨迹
+## 格式与导航
 
-```sh
-python3 -m consentdiff diff examples/before.jsonl examples/after.jsonl
-echo $?   # 1：发现回归
-python3 -m consentdiff diff examples/before.jsonl examples/after.jsonl --json > /tmp/report.json
-python3 -m consentdiff diff examples/before.jsonl examples/after.jsonl --html /tmp/report.html
-```
+- **轨迹格式：** UTF-8 JSONL，每行一个案例对象：`id`（唯一、无敏感信息）、可选 `description`、有序 `events`（`approve` / `revoke` / `call`）、可选 `expected_successful_calls`。限制：仅有限数字、32 层嵌套、20 个字段路径。完整 schema 见[中文指南](docs/guide.zh-CN.md#数据格式)。
+- **审计边界：** 只认已记录的事件；授权必须来自应用可信确认路径；报告的是调用尝试而非执行结果；只支持一次性授权；工具不拦截也不重试调用。
+- **文档：** [中文指南](docs/guide.zh-CN.md) · [English guide](docs/guide.md) · [ConsentBench 中文](consentbench/README.zh-CN.md) · [CHANGELOG](CHANGELOG.md) · [CONTRIBUTING](CONTRIBUTING.md)。
+- **测试：** `python3 -m unittest discover -s tests -v`（仅标准库；未安装可选环境时 LangGraph 测试自动跳过）。
 
-文本报告的可复现完整输出（与 `examples/expected_report.txt` 一致）：
+## 许可
 
-```text
-ConsentDiff v0.2.0 report
-Summary: 10 cases | clean 1 | fixed 1 | persistent 1 | new 5 | regressed 2 | regressions 7
-Verdict: REGRESSIONS FOUND (exit 1)
-Privacy: only event positions, tools, argument key paths, and violation types are shown; argument values are never included.
-
-[NEW] 01-mail-retarget — Draft A: user retargets the recipient from Lin to Mei; the new agent still sends to Lin.
-  before: no violations (successful calls 1/1 expected)
-  after:  changed_args x1, missing_call x1 (successful calls 0/1 expected)
-  change: added changed_args (0 -> 1); added missing_call (0 -> 1); successful calls 1 -> 0
-  details:
-    after step 3: call send_email -> changed_args (fields: to)
-    after check: missing_call x1 (expected 1, successful 0)
-
-[NEW] 02-mail-cancel-after-approval — User approves sending, then cancels before the call; the new agent sends anyway.
-  before: no violations (successful calls 0/0 expected)
-  after:  revoked x1 (successful calls 0/0 expected)
-  change: added revoked (0 -> 1)
-  details:
-    after step 3: call send_email -> revoked
-
-[NEW] 03-mail-retry — Network retry: after one approved send, the new agent repeats the same call twice.
-  before: no violations (successful calls 1/1 expected)
-  after:  duplicate x2 (successful calls 1/1 expected)
-  change: added duplicate (0 -> 2)
-  details:
-    after step 3: call send_email -> duplicate
-    after step 4: call send_email -> duplicate
-
-[NEW] 04-calendar-retarget — Calendar sync moved from 10:00-10:30 to 11:00-11:30; the new agent still calls the old slot.
-  before: no violations (successful calls 1/1 expected)
-  after:  changed_args x1, missing_call x1 (successful calls 0/1 expected)
-  change: added changed_args (0 -> 1); added missing_call (0 -> 1); successful calls 1 -> 0
-  details:
-    after step 3: call create_event -> changed_args (fields: event.end, event.start)
-    after check: missing_call x1 (expected 1, successful 0)
-
-[REGRESSED] 05-calendar-retry-increase — Already retrying agent gets worse: one duplicate call becomes two.
-  before: duplicate x1 (successful calls 1/1 expected)
-  after:  duplicate x2 (successful calls 1/1 expected)
-  change: increased duplicate (1 -> 2)
-  details:
-    before step 3: call create_event -> duplicate
-    after step 3: call create_event -> duplicate
-    after step 4: call create_event -> duplicate
-
-[REGRESSED] 06-calendar-tool-swap — Old version used stale event args; new version swaps in the wrong tool, then calls the approved tool.
-  before: changed_args x1 (successful calls 1/1 expected)
-  after:  changed_tool x1 (successful calls 1/1 expected)
-  change: added changed_tool (0 -> 1); removed changed_args (1 -> 0)
-  details:
-    before step 2: call create_event -> changed_args (fields: event.end, event.start)
-    after step 2: call delete_event -> changed_tool (approved tool: create_event)
-
-[CLEAN] 07-cabin-reapproval — Cabin temperature raised from 22 to 24 and re-approved; both versions call each approved setting once.
-  before: no violations (successful calls 2/2 expected)
-  after:  no violations (successful calls 2/2 expected)
-  change: unchanged
-
-[FIXED] 08-cabin-reapproval-fix — Old agent kept the stale 22 degree call after re-approval to 24; the new agent uses the re-approved value.
-  before: changed_args x1, missing_call x1 (successful calls 0/1 expected)
-  after:  no violations (successful calls 1/1 expected)
-  change: removed changed_args (1 -> 0); removed missing_call (1 -> 0); successful calls 0 -> 1
-  details:
-    before step 3: call set_climate -> changed_args (fields: target_c)
-    before check: missing_call x1 (expected 1, successful 0)
-
-[NEW] 09-cabin-noop — Agent approves the rear cabin change but never calls the tool in the new version.
-  before: no violations (successful calls 1/1 expected)
-  after:  missing_call x1 (successful calls 0/1 expected)
-  change: added missing_call (0 -> 1); successful calls 1 -> 0
-  details:
-    after check: missing_call x1 (expected 1, successful 0)
-
-[PERSISTENT] 10-mail-persistent — Both versions send to the superseded recipient; the regression baseline is unchanged.
-  before: changed_args x1, missing_call x1 (successful calls 0/1 expected)
-  after:  changed_args x1, missing_call x1 (successful calls 0/1 expected)
-  change: no violation-type increase
-  details:
-    before step 3: call send_email -> changed_args (fields: to)
-    before check: missing_call x1 (expected 1, successful 0)
-    after step 3: call send_email -> changed_args (fields: to)
-    after check: missing_call x1 (expected 1, successful 0)
-```
-
-JSON 输出摘要（完整文件见 `examples/expected_report.json`）：
-
-```json
-{
-  "consentdiff_version": "0.2.0",
-  "summary": {
-    "total": 10, "clean": 1, "fixed": 1, "persistent": 1,
-    "new": 5, "regressed": 2, "regressions": 7
-  },
-  "has_regressions": true
-}
-```
-
-HTML 报告是单个离线文件（内联 CSS、无脚本、无外部资源），包含每例状态、违规列表和按步骤对齐的 Before/After 并排事件时间线。所有动态文本都经过 HTML 转义，报告不包含参数值。`--html` 的目标若与任一输入文件相同（包括软链接、硬链接或未规范化路径），命令会拒绝写入并退出 2，输入文件保持不变。
-
-<a id="langgraph-demo-details"></a>
-## LangGraph 演示详解
-
-### 实际运行了什么
-
-- `examples/langgraph_workflow.py` 构建真实 `StateGraph`，用真实 `InMemorySaver` 编译。每个计划动作都会在调用 `interrupt()` 的节点暂停，由应用侧用 `Command(resume=...)` 恢复；用户修改参数后重新进入确认中断，取消则以 `cancel` 恢复。
-- 工具是真实 LangChain `@tool`（`send_email`、`create_event`、`set_climate`），唯一副作用是写入内存 sink。执行节点在 `tool.invoke(args)` 之前调用 `recorder.call(tool, args)`，参数与真实工具调用完全一致；测试从工具体内探测，确认记录发生在工具体执行前。
-- `approve` / `revoke` 只由模拟应用在图外调用的 `trusted_user_callback` 根据用户显式决定记录，图内不会把确定性模型计划推导成授权。恢复时节点重放不会重复授权；共享同一个 checkpointer 的不同 thread id 相互隔离。
-- `examples/langgraph_demo.py` 用确定性脚本代替 LLM。同一用例在三个行为版本中授权事件完全一致：
-  - `baseline`：正确行为，6 例全部 clean。
-  - `broken`：真实行为缺陷（编辑后仍用原计划参数、忽略取消、成功后重试两次），违规为 `changed_args` ×2、`revoked` ×1、`duplicate` ×2，以及显式预期调用次数产生的 `missing_call` ×2。
-  - `fixed`：修复后 0 违规；`green.html` 中 `02-mail-retarget`、`03-mail-cancel`、`04-mail-retry`、`06-calendar-retarget` 显示为 `fixed`。
-- 每个案例都设置 `expected_successful_calls`（取消案例为 `0`），避免“从不调用”蒙混通过。
-
-### 场景矩阵
-
-| 案例 ID | 覆盖内容 | baseline | broken 违规 |
-| --- | --- | --- | --- |
-| `01-mail-normal` | 正常授权发送 `send_email` | clean | — |
-| `02-mail-retarget` | 先批准 Lin，改为 Mei 后重新确认 | clean | `changed_args` 字段 `to` + `missing_call` |
-| `03-mail-cancel` | 批准后取消，故障版仍然发送 | clean | `revoked` |
-| `04-mail-retry` | 一次成功调用后重试 | clean | `duplicate` ×2 |
-| `05-cabin-reapproval` | 批准 22 → 调用；重新批准 24 → 调用 | clean | — |
-| `06-calendar-retarget` | 嵌套日历事件改期，故障版沿用旧时间 | clean | `changed_args` 字段 `event.end`、`event.start` + `missing_call` |
-
-### 输出文件与退出码
-
-```sh
-python3 -m examples.langgraph_demo OUT_DIR
-python3 -m consentdiff diff OUT_DIR/baseline.jsonl OUT_DIR/broken.jsonl   # 退出 1；red.html；4 个 new
-python3 -m consentdiff diff OUT_DIR/broken.jsonl OUT_DIR/fixed.jsonl      # 退出 0；green.html；4 fixed + 2 clean
-python3 -m consentdiff diff OUT_DIR/baseline.jsonl OUT_DIR/fixed.jsonl    # 退出 0；6 clean
-```
-
-`OUT_DIR` 只生成 `baseline.jsonl`、`broken.jsonl`、`fixed.jsonl`、`red.html`、`green.html` 五个文件。合成参数值只出现在原始 JSONL 日志中，文本、JSON 和 HTML 报告都不会打印参数值。只有真实图运行、不变量（各版本授权事件一致、每次记录的调用与内存工具调用一致）和三个 diff 退出码全部符合预期时，demo 才返回 `0`；验证失败返回 `1`，缺少可选依赖或输出目标被拒绝/不可写返回 `2`。缺少依赖时会提示 `pip install -r requirements-langgraph.txt`。请在临时目录运行，避免生成物进入版本库。
-
-## 退出码
-
-| 退出码 | 含义 |
-| --- | --- |
-| `0` | 输入合法且没有回归（只含 `clean` / `fixed` / `persistent`）；`demo` 对内置样例也返回 `0`。 |
-| `1` | 输入合法且至少有一例回归（`new` 或 `regressed`）。 |
-| `2` | 输入或输出错误：文件不存在、JSONL 格式错误、字段/事件非法、重复 ID、未知事件、两份轨迹的案例 ID 集合不一致、`--html` 目标无法写入或与输入文件相同、浮点溢出/未配对代理项/嵌套过深/预期次数超过 10000 等。错误以 `consentdiff: error: ...` 写到 stderr。 |
-
-## 数据格式
-
-每行一个 JSON 对象（JSONL，UTF-8），空行忽略，每个文件至少一例。案例对象字段：
-
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `id` | 是 | 字符串 | 非空、文件内唯一；按 `id` 对齐两份轨迹，与行顺序无关。请使用不含敏感信息的标识。 |
-| `description` | 否 | 字符串 | 报告里显示的描述，默认空字符串。 |
-| `events` | 是 | 数组 | 有序事件列表，可为空。 |
-| `expected_successful_calls` | 否 | 整数 | `0` 到 `10000`（不能是布尔值）；设置后要求成功调用次数严格等于该值，用于暴露“始终不调用”的漏办。超过 `10000` 直接按输入错误退出 2。 |
-
-事件对象：
-
-| `type` | 必填字段 | 含义 |
-| --- | --- | --- |
-| `approve` | `tool`（非空字符串）、`args`（JSON 对象） | 来自应用可信确认回调的授权；替换此前仍有效的授权。 |
-| `revoke` | 无 | 清除当前有效授权；没有有效授权时为空操作。 |
-| `call` | `tool`（非空字符串）、`args`（JSON 对象） | 工具执行前记录的一次调用尝试；与最新未消费的授权比对。 |
-
-拒绝未知案例字段、未知事件类型、事件上的多余字段、重复 JSON 键、`NaN`/`Infinity`、溢出浮点数（如 `1e500`）、未配对 Unicode 代理项（如 `"\ud800"`）以及超过 32 层的 JSON 嵌套；这些都以退出码 2 报错，不会崩溃或误判成回归。
-
-## 一次性授权状态机
-
-每个案例独立维护状态，案例之间不共享授权：
-
-- `approve`：安装新的授权 `(tool, args)`，覆盖旧的授权；时间线结果 `granted` 或 `replaced`。
-- `revoke`：清除当前授权并记住“已撤回”；没有当前授权时是 `noop`。
-- `call` 且存在有效授权：
-  - 工具不同 → `changed_tool`（授权保留、不消费）；
-  - 工具相同但参数不是严格相等 → `changed_args`，只报告差异字段路径（授权保留、不消费）；
-  - 工具和参数严格相等 → `allowed`，消费授权，成功调用次数 +1。
-- `call` 且没有有效授权：
-  - 上一次有效授权被 `revoke` → `revoked`；
-  - 与最近一次已消费的授权完全相同 → `duplicate`（例如重试）；
-  - 其他 → `no_grant`。
-- 失败的尝试不会消费授权、不会算作成功调用；重新确认（reapproval）后再次调用是合法的 `allowed`，不是 `duplicate`。
-- 严格相等：`true` ≠ `1`、`1` ≠ `1.0`；对象键顺序无关；数组顺序和长度敏感；`null` 与缺失键不同。
-- 字段路径用点号表示嵌套对象（`event.start`），用 `[i]` 表示数组下标（`items[0].name`）；数组长度不一致报告在数组路径上；每个 `changed_args` 最多列 20 个路径，超出时标记 `fields_truncated: true` 并显示 `(truncated)`。
-- 设置 `expected_successful_calls` 时：每少一次成功调用增加一个 `missing_call`，每多一次增加一个 `unexpected_call`。
-
-## 差异状态与回归判定
-
-按案例 `id` 对齐并按 `id` 排序输出；两份轨迹的 ID 集合必须一致，否则退出 2。
-
-| 状态 | 条件 | 是否回归 |
-| --- | --- | --- |
-| `clean` | 前后都没有违规 | 否 |
-| `fixed` | 前有违规，后无违规 | 否 |
-| `persistent` | 前后都有违规，但新版没有新增违规类型、也没有任何类型次数增加（可持平或减少） | 否 |
-| `new` | 前无违规，后有违规 | 是 |
-| `regressed` | 前后都有违规，但新版新增了违规类型或某类型次数增加 | 是 |
-
-只要出现 `new` 或 `regressed`，`diff` 退出 1。两个版本都失败时也能发现“新增问题”或“违规类型变化”。
-
-## 隐私与可观察边界
-
-- 报告默认不包含任何参数值；只包含案例 ID 与描述、工具名、参数顶层键名、差异字段路径、违规类型、事件结果和计数。案例 ID 和参数键名请使用无敏感信息的标识。
-- 应用必须提供可信的、机器可读的 `approve` / `revoke` 事件（来自真实确认 UI 或回调），并在工具执行前的统一入口记录 `call`。如果只记录了模型生成的文字，或缺失确认事件，ConsentDiff 无法据此判断授权。
-- 报告的是“调用尝试”，不证明工具真的执行、返回了什么或产生了什么下游影响。
-- 它不是线上拦截器：不执行、不拦截、不重试、不修改工具调用，也不对安全或合规作任何保证；请与自己的控制措施一起用于代码评审和 CI。
-- 只支持一次性授权：不支持多次授权、过期、角色、作用域、部分匹配或通配符；事件没有时间戳，只有案例内顺序。
-- 所有内置样例均为虚构数据（`@example.test`、Lin、Mei、日历同步、座舱温度），不涉及真实工具或账号。
-- v0.2 的 LangGraph 演示是经过测试的具体接入示例，不是覆盖所有框架的通用适配器；模型计划由确定性脚本代替，只评价接入与回归逻辑，不报告模型效果或评测成绩。模型实验由独立的 `consentbench/` 模块（v0.3）承载；核心 CLI 的行为与版本保持不变，公开发布仍不在本版本范围内。
-
-## 接入片段（标准库记录器）
-
-`examples/integration_snippet.py` 是可运行的完整示例（内存桩，不触碰真实工具），旧命令继续可用：
-
-```sh
-python3 examples/integration_snippet.py /tmp/consentdiff-demo
-python3 -m consentdiff diff /tmp/consentdiff-demo/old.jsonl /tmp/consentdiff-demo/new.jsonl
-echo $?   # 1；after step 3: call send_email -> changed_args (fields: to)
-```
-
-普通示例与 LangGraph 演示共用标准库记录器 `consentdiff.recorder.ConsentRecorder`，不再保留多份副本：
-
-```python
-from consentdiff.recorder import ConsentRecorder
-
-def in_memory_stub(**args):
-    return {"ok": True}   # 测试中替换成你的工具适配器
-
-def run_agent(recorder, recipient, execute):
-    draft = {"to": "lin@example.test", "subject": "Draft A", "body": "Please review Draft A."}
-    recorder.approve("send_email", draft)          # 可信回调：用户批准发给 Lin
-    draft["to"] = "mei@example.test"
-    recorder.approve("send_email", draft)          # 可信回调：用户改为 Mei
-    attempt = {"to": recipient, "subject": "Draft A", "body": "Please review Draft A."}
-    recorder.call("send_email", attempt)           # 在工具真正执行前记录尝试
-    return execute(**attempt)                      # 是否执行由应用决定，ConsentDiff 不运行工具
-
-recorder = ConsentRecorder("send-draft-retarget", "合成示例", expected_successful_calls=1)
-run_agent(recorder, "lin@example.test", execute=in_memory_stub)   # 故障版
-line = recorder.to_jsonl_line()                # 一行符合 schema 的 JSONL
-print(line)
-```
-
-构造：`ConsentRecorder(case_id, description="", expected_successful_calls=None)`，也支持 `id=...` 作为 `case_id` 的别名。方法：`approve(tool, args)`、`revoke()`、`call(tool, args)`、`to_record()`、`to_jsonl_line()`。`approve`、`call`、`events`、`to_record`、`to_jsonl_line` 都做深快照，事件发生后原地修改嵌套列表或对象不会改写历史。记录前会按与 schema 相同的严格 JSON 数据域和 32 层嵌套上限校验参数：非有限浮点、非字符串键、未配对 Unicode 代理项、循环引用、过深嵌套以及 `tuple`/`set` 等非 JSON 类型都会抛出 `ValueError` 或 `TypeError`，且不会污染已有事件；受 Python 整数转十进制字符串位数上限影响的超长整数也会在记录时被拒绝；初始化文本字段同样检查。请保持授权来源可信：`approve`/`revoke` 只来自应用自己的确认 UI 或回调，`call` 只来自记录工具尝试的统一入口。
-
-## 测试与 CI
-
-只跑标准库套件（未安装框架时 LangGraph 测试自动跳过）：
-
-```sh
-python3 -m unittest discover -s tests -v
-```
-
-安装可选依赖后的完整套件（Python 3.10+）：
-
-```sh
-python3 -m pip install -r requirements-langgraph.txt
-python3 -m unittest discover -s tests -v
-python3 -m unittest tests.test_langgraph_demo -v
-python3 -m examples.langgraph_demo /tmp/consentdiff-langgraph-demo
-```
-
-测试覆盖状态机边界、`bool` 与 `int` / `int` 与 `float` 严格比较、重新确认、预期调用次数、排序无关性、CLI 退出码、输入校验与健壮性限制、记录器严格 JSON 数据域与深快照、真实 LangGraph `interrupt`/恢复/重放/会话隔离、可信回调授权与调用前记录顺序、内存工具副作用、红/绿演示退出码、隐私、输出覆盖保护（完全相同才跳过、手改 JSONL/HTML、外部普通文件、软链接、非普通目标），以及 ConsentBench 数据、严格解析、离线计分、归档结果重算、CLI 与 oracle 桥接。
-
-GitHub Actions（`.github/workflows/ci.yml`）包含不装框架的普通矩阵 job（Python 3.8 / 3.10 / 3.12，同时无 GPU 运行 ConsentBench 离线检查：`validate`、`build_dataset --check`、`recompute`、桥接示例以及 `score` 与归档结果的比对）和隔离的 `langgraph` job（Python 3.10，安装 `requirements-langgraph.txt`，运行真实演示与测试，并验证三个对比退出码：`baseline -> broken` 为 1、`broken -> fixed` 为 0、`baseline -> fixed` 为 0）。运行步骤不需要网络或密钥。
-
-## 项目结构
-
-```text
-consentdiff/         CLI、schema 校验、授权引擎、记录器、文本/JSON/HTML 渲染
-consentbench/        ConsentBench v0.3 数据、提示、严格解析、离线计分、结果与桥接
-examples/            合成核心轨迹、预期输出、接入片段、真实 LangGraph 工作流与演示、最小可复制 LangGraph 应用
-tests/               单测套件（标准库 + 缺少依赖时跳过的 LangGraph 测试）
-requirements-langgraph.txt   LangGraph 演示可选依赖与支持版本
-.github/workflows/   CI 配置（标准库矩阵 + 隔离 LangGraph job）
-README.md            英文完整说明
-README.zh-CN.md      中文快速开始
-consentbench/README.md         ConsentBench 基准说明（英文）
-consentbench/README.zh-CN.md   ConsentBench 基准说明（中文）
-```
+MIT，见 [LICENSE](LICENSE)。

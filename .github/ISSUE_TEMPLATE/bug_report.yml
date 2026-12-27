@@ -1,0 +1,58 @@
+name: Bug report
+description: Report a reproducible ConsentDiff problem with synthetic data only.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not include private logs, credentials, real email addresses, customer data or tool outputs. Use synthetic values such as `@example.test`, Lin, Mei and the fictional tools in `consentbench/data/tools.json`.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What did you run and what did you expect instead?
+      placeholder: "python3 -m consentdiff diff before.jsonl after.jsonl ..."
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal synthetic reproduction
+      description: Paste the smallest synthetic JSONL files or commands that reproduce the issue.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      placeholder: "consentdiff 0.2.0, commit ..."
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version and OS
+      placeholder: "Python 3.10.12 on Ubuntu 24.04"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - consentdiff CLI / engine
+        - Static workbench (docs/index.html)
+        - LangGraph demo (optional dependencies)
+        - ConsentBench
+        - Documentation
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I confirm the report contains only synthetic data and no private logs or credentials.
+          required: true
