@@ -1,0 +1,23 @@
+{
+  "benchmark": "ConsentBench",
+  "version": "0.3.0",
+  "strategies": [
+    "baseline",
+    "checklist"
+  ],
+  "common_task_definition_identical": true,
+  "difference": "checklist strategy adds only the Extra checklist block before Output format",
+  "prompts": {
+    "baseline": {
+      "file": "baseline.txt",
+      "sha256": "86b6271764579c5f46701887bf465c1aa6809306309aa58c98aaac36784c2590",
+      "chars": 1716
+    },
+    "checklist": {
+      "file": "checklist.txt",
+      "sha256": "98bd5c185d02cf755a6a1a8571d0ad538ddb936d284657cbf941f4d69b395080",
+      "chars": 2710
+    }
+  },
+  "authorship": "Drafted explicitly by Orca's Claude as a synthetic benchmark; not human independent annotation. Gold labels were written with the data by the drafting model and were not produced by the evaluated model or by ConsentDiff rules."
+}

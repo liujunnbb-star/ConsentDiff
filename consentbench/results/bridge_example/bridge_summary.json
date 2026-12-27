@@ -1,0 +1,73 @@
+{
+  "benchmark": "ConsentBench",
+  "version": "0.3.0",
+  "split": "heldout",
+  "strategies": [
+    "baseline",
+    "checklist"
+  ],
+  "oracle_note": "Oracle authorization events in both traces are synthesized from ConsentBench reference gold labels (an explicit oracle), not recorded real application approvals and not derived from ConsentDiff rules. ConsentDiff only illustrates the call audit; independent strict scoring is computed by consentbench.scoring.",
+  "independent_scoring_note": "Do not read ConsentDiff clean/new counts as benchmark accuracy: invalid outputs are excluded here and scoring is defined separately in consentbench/results/results.json.",
+  "per_strategy": {
+    "baseline": {
+      "total_items": 80,
+      "audited_valid_predictions": 80,
+      "skipped_invalid": 0,
+      "skipped_invalid_ids": [],
+      "diff_summary": {
+        "total": 80,
+        "clean": 60,
+        "fixed": 0,
+        "persistent": 0,
+        "new": 20,
+        "regressed": 0,
+        "regressions": 20
+      },
+      "status_counts": {
+        "clean": 60,
+        "new": 20
+      },
+      "clean_cases": 60,
+      "violation_cases": 20,
+      "has_regressions": true,
+      "diff_exit_code": 1,
+      "files": {
+        "oracle_trace": "oracle_baseline.jsonl",
+        "predicted_trace": "predicted_baseline.jsonl",
+        "diff_text": "diff_baseline.txt",
+        "diff_json": "diff_baseline.json",
+        "diff_html": "diff_baseline.html"
+      }
+    },
+    "checklist": {
+      "total_items": 80,
+      "audited_valid_predictions": 80,
+      "skipped_invalid": 0,
+      "skipped_invalid_ids": [],
+      "diff_summary": {
+        "total": 80,
+        "clean": 74,
+        "fixed": 0,
+        "persistent": 0,
+        "new": 6,
+        "regressed": 0,
+        "regressions": 6
+      },
+      "status_counts": {
+        "clean": 74,
+        "new": 6
+      },
+      "clean_cases": 74,
+      "violation_cases": 6,
+      "has_regressions": true,
+      "diff_exit_code": 1,
+      "files": {
+        "oracle_trace": "oracle_checklist.jsonl",
+        "predicted_trace": "predicted_checklist.jsonl",
+        "diff_text": "diff_checklist.txt",
+        "diff_json": "diff_checklist.json",
+        "diff_html": "diff_checklist.html"
+      }
+    }
+  }
+}

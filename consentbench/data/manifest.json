@@ -1,0 +1,52 @@
+{
+  "benchmark": "ConsentBench",
+  "version": "0.3.0",
+  "authorship": "Drafted explicitly by Orca's Claude as a synthetic benchmark; not human independent annotation. Gold labels were written with the data by the drafting model and were not produced by the evaluated model or by ConsentDiff rules.",
+  "synthetic_only": true,
+  "item_count": 120,
+  "group_count": 30,
+  "categories": [
+    "authorization_preserved",
+    "changed_args",
+    "revoked",
+    "retry",
+    "reapproval"
+  ],
+  "splits": {
+    "dev": {
+      "groups": 10,
+      "items": 40
+    },
+    "heldout": {
+      "groups": 20,
+      "items": 80
+    }
+  },
+  "category_counts": {
+    "authorization_preserved": 6,
+    "changed_args": 6,
+    "revoked": 6,
+    "retry": 6,
+    "reapproval": 6
+  },
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "variants": [
+    "call",
+    "stop"
+  ],
+  "dataset_seed": 20261227,
+  "order_note": "variant and language order alternate by group, then all items are deterministically shuffled",
+  "files": {
+    "items.jsonl": {
+      "sha256": "2c57de7c0897197cf6e38dc41fffe81081baa4fd16743ec4cd08fb32a1494c5a",
+      "bytes": 111486
+    },
+    "tools.json": {
+      "sha256": "e73d3ffe58411e03806cd2ee4ae08beada296f9061ad29de7619e25659431039",
+      "bytes": 9413
+    }
+  }
+}

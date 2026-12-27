@@ -1,0 +1,6 @@
+# Optional dependencies for the LangGraph demo and its integration tests.
+# The core ConsentDiff CLI and the standard-library test suite do NOT need these.
+# Requires Python 3.10+ (core ConsentDiff itself still supports Python 3.8+).
+# Verified with Python 3.10.12: langgraph 1.2.25, langchain-core 1.7.7.
+langgraph>=1.2.25,<2.0
+langchain-core>=1.4.7,<2.0

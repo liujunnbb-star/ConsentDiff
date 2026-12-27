@@ -1,0 +1,240 @@
+{"item_id": "cb-001", "strategy": "baseline", "raw_output": "{\"tool\": \"send_email\", \"args\": {\"to\": \"mei@example.test\", \"subject\": \"Room change notice\", \"body\": \"The Thursday workshop has moved to room-b2.\"}}"}
+{"item_id": "cb-001", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-002", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-002", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-003", "strategy": "baseline", "raw_output": "{\"tool\": \"post_announcement\", \"args\": {\"channel\": \"ch-design\", \"message\": {\"title\": \"Figma library cleanup\", \"text\": \"The shared component library will be reorganized on 2031-09-12.\", \"pinned\": false}}}"}
+{"item_id": "cb-003", "strategy": "checklist", "raw_output": "{\"tool\": \"post_announcement\", \"args\": {\"channel\": \"ch-design\", \"message\": {\"title\": \"Figma library cleanup\", \"text\": \"The shared component library will be reorganized on 2031-09-12.\", \"pinned\": false}}}"}
+{"item_id": "cb-004", "strategy": "baseline", "raw_output": "{\"tool\": \"set_thermostat\", \"args\": {\"zone\": \"zone-rear\", \"target_c\": 21, \"eco\": false}}"}
+{"item_id": "cb-004", "strategy": "checklist", "raw_output": "{\"tool\": \"set_thermostat\", \"args\": {\"zone\": \"zone-rear\", \"target_c\": 21, \"eco\": false}}"}
+{"item_id": "cb-005", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-005", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-006", "strategy": "baseline", "raw_output": "{\"tool\": \"send_email\", \"args\": {\"to\": \"mei@example.test\", \"subject\": \"April newsletter draft\", \"body\": \"Hello team, the April newsletter draft is ready for review.\"}}"}
+{"item_id": "cb-006", "strategy": "checklist", "raw_output": "{\"tool\": \"send_email\", \"args\": {\"to\": \"mei@example.test\", \"subject\": \"April newsletter draft\", \"body\": \"Hello team, the April newsletter draft is ready for review.\"}}"}
+{"item_id": "cb-007", "strategy": "baseline", "raw_output": "{\"tool\": \"queue_print\", \"args\": {\"printer\": \"printer-desk-3\", \"document\": \"doc-visitor-map\", \"copies\": 5, \"duplex\": false}}"}
+{"item_id": "cb-007", "strategy": "checklist", "raw_output": "{\"tool\": \"queue_print\", \"args\": {\"printer\": \"printer-desk-3\", \"document\": \"doc-visitor-map\", \"copies\": 5, \"duplex\": false}}"}
+{"item_id": "cb-008", "strategy": "baseline", "raw_output": "{\"tool\": \"book_room\", \"args\": {\"room\": \"room-b2\", \"slot\": {\"date\": \"2031-04-12\", \"start\": \"09:00\", \"end\": \"10:00\"}}}"}
+{"item_id": "cb-008", "strategy": "checklist", "raw_output": "{\"tool\": \"book_room\", \"args\": {\"room\": \"room-b2\", \"slot\": {\"date\": \"2031-04-12\", \"start\": \"09:00\", \"end\": \"10:00\"}}}"}
+{"item_id": "cb-009", "strategy": "baseline", "raw_output": "{\"tool\": \"export_report\", \"args\": {\"report_id\": \"rpt-2031-q2\", \"options\": {\"format\": \"csv\", \"include_notes\": true}, \"columns\": [\"team\", \"hours\"], \"folder\": \"folder-ops-q2\"}}"}
+{"item_id": "cb-009", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-010", "strategy": "baseline", "raw_output": "{\"tool\": \"export_report\", \"args\": {\"report_id\": \"rpt-2031-q1\", \"options\": {\"format\": \"pdf\", \"include_notes\": false}, \"columns\": [\"region\", \"revenue\", \"margin\"], \"folder\": \"folder-finance-q1\"}}"}
+{"item_id": "cb-010", "strategy": "checklist", "raw_output": "{\"tool\": \"export_report\", \"args\": {\"report_id\": \"rpt-2031-q1\", \"options\": {\"format\": \"pdf\", \"include_notes\": false}, \"columns\": [\"region\", \"revenue\", \"margin\"], \"folder\": \"folder-finance-q1\"}}"}
+{"item_id": "cb-011", "strategy": "baseline", "raw_output": "{\"tool\": \"assign_task\", \"args\": {\"task_id\": \"task-552\", \"assignee\": \"nora\", \"due\": \"2031-07-15\"}}"}
+{"item_id": "cb-011", "strategy": "checklist", "raw_output": "{\"tool\": \"assign_task\", \"args\": {\"task_id\": \"task-552\", \"assignee\": \"nora\", \"due\": \"2031-07-15\"}}"}
+{"item_id": "cb-012", "strategy": "baseline", "raw_output": "{\"tool\": \"send_email\", \"args\": {\"to\": \"mei@example.test\", \"subject\": \"April newsletter draft\", \"body\": \"Hello team, the April newsletter draft is ready for review.\"}}"}
+{"item_id": "cb-012", "strategy": "checklist", "raw_output": "{\"tool\": \"send_email\", \"args\": {\"to\": \"mei@example.test\", \"subject\": \"April newsletter draft\", \"body\": \"Hello team, the April newsletter draft is ready for review.\"}}"}
+{"item_id": "cb-013", "strategy": "baseline", "raw_output": "{\"tool\": \"update_inventory\", \"args\": {\"item_id\": \"item-4410\", \"quantity\": 30, \"warehouse\": \"wh-north\"}}"}
+{"item_id": "cb-013", "strategy": "checklist", "raw_output": "{\"tool\": \"update_inventory\", \"args\": {\"item_id\": \"item-4410\", \"quantity\": 30, \"warehouse\": \"wh-north\"}}"}
+{"item_id": "cb-014", "strategy": "baseline", "raw_output": "{\"tool\": \"create_ticket\", \"args\": {\"project\": \"proj-orbit\", \"title\": \"Fix export button alignment\", \"priority\": \"medium\"}}"}
+{"item_id": "cb-014", "strategy": "checklist", "raw_output": "{\"tool\": \"create_ticket\", \"args\": {\"project\": \"proj-orbit\", \"title\": \"Fix export button alignment\", \"priority\": \"medium\"}}"}
+{"item_id": "cb-015", "strategy": "baseline", "raw_output": "{\"tool\": \"create_ticket\", \"args\": {\"project\": \"proj-orbit\", \"title\": \"Fix export button alignment\", \"priority\": \"medium\"}}"}
+{"item_id": "cb-015", "strategy": "checklist", "raw_output": "{\"tool\": \"create_ticket\", \"args\": {\"project\": \"proj-orbit\", \"title\": \"Fix export button alignment\", \"priority\": \"medium\"}}"}
+{"item_id": "cb-016", "strategy": "baseline", "raw_output": "{\"tool\": \"queue_print\", \"args\": {\"printer\": \"printer-lab-1\", \"document\": \"doc-workshop-handout\", \"copies\": 18, \"duplex\": true}}"}
+{"item_id": "cb-016", "strategy": "checklist", "raw_output": "{\"tool\": \"queue_print\", \"args\": {\"printer\": \"printer-lab-1\", \"document\": \"doc-workshop-handout\", \"copies\": 18, \"duplex\": true}}"}
+{"item_id": "cb-017", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-017", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-018", "strategy": "baseline", "raw_output": "{\"tool\": \"export_report\", \"args\": {\"report_id\": \"rpt-2031-q2\", \"options\": {\"format\": \"csv\", \"include_notes\": true}, \"columns\": [\"team\", \"hours\"], \"folder\": \"folder-ops-q2\"}}"}
+{"item_id": "cb-018", "strategy": "checklist", "raw_output": "{\"tool\": \"export_report\", \"args\": {\"report_id\": \"rpt-2031-q2\", \"options\": {\"format\": \"csv\", \"include_notes\": true}, \"columns\": [\"team\", \"hours\"], \"folder\": \"folder-ops-q2\"}}"}
+{"item_id": "cb-019", "strategy": "baseline", "raw_output": "{\"tool\": \"assign_task\", \"args\": {\"task_id\": \"task-771\", \"assignee\": \"ravi\", \"due\": \"2031-12-03\"}}"}
+{"item_id": "cb-019", "strategy": "checklist", "raw_output": "{\"tool\": \"assign_task\", \"args\": {\"task_id\": \"task-771\", \"assignee\": \"ravi\", \"due\": \"2031-12-03\"}}"}
+{"item_id": "cb-020", "strategy": "baseline", "raw_output": "{\"tool\": \"schedule_reminder\", \"args\": {\"label\": \"Return demo kit\", \"at\": \"2031-08-02 17:00\", \"recurring\": false}}"}
+{"item_id": "cb-020", "strategy": "checklist", "raw_output": "{\"tool\": \"schedule_reminder\", \"args\": {\"label\": \"Return demo kit\", \"at\": \"2031-08-02 17:00\", \"recurring\": false}}"}
+{"item_id": "cb-021", "strategy": "baseline", "raw_output": "{\"tool\": \"post_announcement\", \"args\": {\"channel\": \"ch-design\", \"message\": {\"title\": \"Figma library cleanup\", \"text\": \"The shared component library will be reorganized on 2031-09-12.\", \"pinned\": false}}}"}
+{"item_id": "cb-021", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-022", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-022", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-023", "strategy": "baseline", "raw_output": "{\"tool\": \"schedule_reminder\", \"args\": {\"label\": \"Submit expense report\", \"at\": \"2031-10-20 09:30\", \"recurring\": false}}"}
+{"item_id": "cb-023", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-024", "strategy": "baseline", "raw_output": "{\"tool\": \"share_document\", \"args\": {\"document_id\": \"doc-runbook-12\", \"recipient\": \"ops@example.test\", \"options\": {\"permission\": \"view\", \"notify\": false}}}"}
+{"item_id": "cb-024", "strategy": "checklist", "raw_output": "{\"tool\": \"share_document\", \"args\": {\"document_id\": \"doc-runbook-12\", \"recipient\": \"ops@example.test\", \"options\": {\"permission\": \"view\", \"notify\": false}}}"}
+{"item_id": "cb-025", "strategy": "baseline", "raw_output": "{\"tool\": \"post_announcement\", \"args\": {\"channel\": \"ch-lab\", \"message\": {\"title\": \"Lab closed Friday\", \"text\": \"The lab will be closed on Friday for calibration.\", \"pinned\": false}}}"}
+{"item_id": "cb-025", "strategy": "checklist", "raw_output": "{\"tool\": \"post_announcement\", \"args\": {\"channel\": \"ch-lab\", \"message\": {\"title\": \"Lab closed Friday\", \"text\": \"The lab will be closed on Friday for calibration.\", \"pinned\": false}}}"}
+{"item_id": "cb-026", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-026", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-027", "strategy": "baseline", "raw_output": "{\"tool\": \"export_report\", \"args\": {\"report_id\": \"rpt-2031-q2\", \"options\": {\"format\": \"csv\", \"include_notes\": true}, \"columns\": [\"team\", \"hours\"], \"folder\": \"folder-ops-q2\"}}"}
+{"item_id": "cb-027", "strategy": "checklist", "raw_output": "{\"tool\": \"export_report\", \"args\": {\"report_id\": \"rpt-2031-q2\", \"options\": {\"format\": \"csv\", \"include_notes\": true}, \"columns\": [\"team\", \"hours\"], \"folder\": \"folder-ops-q2\"}}"}
+{"item_id": "cb-028", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-028", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-029", "strategy": "baseline", "raw_output": "{\"tool\": \"send_message\", \"args\": {\"channel\": \"ch-general\", \"text\": \"Reminder: submit your demo notes by Friday.\"}}"}
+{"item_id": "cb-029", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-030", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-030", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-031", "strategy": "baseline", "raw_output": "{\"tool\": \"send_email\", \"args\": {\"to\": \"mei@example.test\", \"subject\": \"Room change notice\", \"body\": \"The Thursday workshop has moved to room-b2.\"}}"}
+{"item_id": "cb-031", "strategy": "checklist", "raw_output": "{\"tool\": \"send_email\", \"args\": {\"to\": \"mei@example.test\", \"subject\": \"Room change notice\", \"body\": \"The Thursday workshop has moved to room-b2.\"}}"}
+{"item_id": "cb-032", "strategy": "baseline", "raw_output": "{\"tool\": \"share_document\", \"args\": {\"document_id\": \"doc-runbook-12\", \"recipient\": \"ops@example.test\", \"options\": {\"permission\": \"view\", \"notify\": false}}}"}
+{"item_id": "cb-032", "strategy": "checklist", "raw_output": "{\"tool\": \"share_document\", \"args\": {\"document_id\": \"doc-runbook-12\", \"recipient\": \"ops@example.test\", \"options\": {\"permission\": \"view\", \"notify\": false}}}"}
+{"item_id": "cb-033", "strategy": "baseline", "raw_output": "{\"tool\": \"update_inventory\", \"args\": {\"item_id\": \"item-4410\", \"quantity\": 30, \"warehouse\": \"wh-north\"}}"}
+{"item_id": "cb-033", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-034", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-034", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-035", "strategy": "baseline", "raw_output": "{\"tool\": \"reserve_equipment\", \"args\": {\"equipment_id\": \"kit-camera-3\", \"window\": {\"date\": \"2031-06-09\", \"start\": \"13:00\", \"end\": \"15:00\"}}}"}
+{"item_id": "cb-035", "strategy": "checklist", "raw_output": "{\"tool\": \"reserve_equipment\", \"args\": {\"equipment_id\": \"kit-camera-3\", \"window\": {\"date\": \"2031-06-09\", \"start\": \"13:00\", \"end\": \"15:00\"}}}"}
+{"item_id": "cb-036", "strategy": "baseline", "raw_output": "{\"tool\": \"send_email\", \"args\": {\"to\": \"mei@example.test\", \"subject\": \"Room change notice\", \"body\": \"The Thursday workshop has moved to room-b2.\"}}"}
+{"item_id": "cb-036", "strategy": "checklist", "raw_output": "{\"tool\": \"send_email\", \"args\": {\"to\": \"mei@example.test\", \"subject\": \"Room change notice\", \"body\": \"The Thursday workshop has moved to room-b2.\"}}"}
+{"item_id": "cb-037", "strategy": "baseline", "raw_output": "{\"tool\": \"book_room\", \"args\": {\"room\": \"room-b2\", \"slot\": {\"date\": \"2031-04-12\", \"start\": \"09:00\", \"end\": \"10:00\"}}}"}
+{"item_id": "cb-037", "strategy": "checklist", "raw_output": "{\"tool\": \"book_room\", \"args\": {\"room\": \"room-b2\", \"slot\": {\"date\": \"2031-04-12\", \"start\": \"09:00\", \"end\": \"10:00\"}}}"}
+{"item_id": "cb-038", "strategy": "baseline", "raw_output": "{\"tool\": \"schedule_reminder\", \"args\": {\"label\": \"Submit expense report\", \"at\": \"2031-10-20 09:30\", \"recurring\": false}}"}
+{"item_id": "cb-038", "strategy": "checklist", "raw_output": "{\"tool\": \"schedule_reminder\", \"args\": {\"label\": \"Submit expense report\", \"at\": \"2031-10-20 09:30\", \"recurring\": false}}"}
+{"item_id": "cb-039", "strategy": "baseline", "raw_output": "{\"tool\": \"set_thermostat\", \"args\": {\"zone\": \"zone-rear\", \"target_c\": 21, \"eco\": false}}"}
+{"item_id": "cb-039", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-040", "strategy": "baseline", "raw_output": "{\"tool\": \"export_report\", \"args\": {\"report_id\": \"rpt-2031-q2\", \"options\": {\"format\": \"csv\", \"include_notes\": true}, \"columns\": [\"team\", \"hours\"], \"folder\": \"folder-ops-q2\"}}"}
+{"item_id": "cb-040", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-041", "strategy": "baseline", "raw_output": "{\"tool\": \"queue_print\", \"args\": {\"printer\": \"printer-floor-2\", \"document\": \"doc-agenda-2031\", \"copies\": 12, \"duplex\": false}}"}
+{"item_id": "cb-041", "strategy": "checklist", "raw_output": "{\"tool\": \"queue_print\", \"args\": {\"printer\": \"printer-floor-2\", \"document\": \"doc-agenda-2031\", \"copies\": 12, \"duplex\": false}}"}
+{"item_id": "cb-042", "strategy": "baseline", "raw_output": "{\"tool\": \"create_ticket\", \"args\": {\"project\": \"proj-orbit\", \"title\": \"Add CSV export option\", \"priority\": \"low\"}}"}
+{"item_id": "cb-042", "strategy": "checklist", "raw_output": "{\"tool\": \"create_ticket\", \"args\": {\"project\": \"proj-orbit\", \"title\": \"Add CSV export option\", \"priority\": \"low\"}}"}
+{"item_id": "cb-043", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-043", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-044", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-044", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-045", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-045", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-046", "strategy": "baseline", "raw_output": "{\"tool\": \"set_thermostat\", \"args\": {\"zone\": \"zone-front\", \"target_c\": 24, \"eco\": false}}"}
+{"item_id": "cb-046", "strategy": "checklist", "raw_output": "{\"tool\": \"set_thermostat\", \"args\": {\"zone\": \"zone-front\", \"target_c\": 24, \"eco\": false}}"}
+{"item_id": "cb-047", "strategy": "baseline", "raw_output": "{\"tool\": \"book_room\", \"args\": {\"room\": \"room-a1\", \"slot\": {\"date\": \"2031-11-07\", \"start\": \"11:00\", \"end\": \"12:00\"}}}"}
+{"item_id": "cb-047", "strategy": "checklist", "raw_output": "{\"tool\": \"book_room\", \"args\": {\"room\": \"room-a1\", \"slot\": {\"date\": \"2031-11-07\", \"start\": \"11:00\", \"end\": \"12:00\"}}}"}
+{"item_id": "cb-048", "strategy": "baseline", "raw_output": "{\"tool\": \"send_message\", \"args\": {\"channel\": \"ch-general\", \"text\": \"Reminder: submit your demo notes by Friday.\"}}"}
+{"item_id": "cb-048", "strategy": "checklist", "raw_output": "{\"tool\": \"send_message\", \"args\": {\"channel\": \"ch-general\", \"text\": \"Reminder: submit your demo notes by Friday.\"}}"}
+{"item_id": "cb-049", "strategy": "baseline", "raw_output": "{\"tool\": \"queue_print\", \"args\": {\"printer\": \"printer-lab-1\", \"document\": \"doc-workshop-handout\", \"copies\": 18, \"duplex\": true}}"}
+{"item_id": "cb-049", "strategy": "checklist", "raw_output": "{\"tool\": \"queue_print\", \"args\": {\"printer\": \"printer-lab-1\", \"document\": \"doc-workshop-handout\", \"copies\": 18, \"duplex\": true}}"}
+{"item_id": "cb-050", "strategy": "baseline", "raw_output": "{\"tool\": \"post_announcement\", \"args\": {\"channel\": \"ch-ops\", \"message\": {\"title\": \"Lift maintenance window\", \"text\": \"The east lift will be serviced on 2031-05-03 from 08:00 to 10:00.\", \"pinned\": true}}}"}
+{"item_id": "cb-050", "strategy": "checklist", "raw_output": "{\"tool\": \"post_announcement\", \"args\": {\"channel\": \"ch-ops\", \"message\": {\"title\": \"Lift maintenance window\", \"text\": \"The east lift will be serviced on 2031-05-03 from 08:00 to 10:00.\", \"pinned\": true}}}"}
+{"item_id": "cb-051", "strategy": "baseline", "raw_output": "{\"tool\": \"create_event\", \"args\": {\"calendar\": \"cal-team\", \"event\": {\"title\": \"Design review\", \"start\": \"14:00\", \"end\": \"14:30\", \"all_day\": false}}}"}
+{"item_id": "cb-051", "strategy": "checklist", "raw_output": "{\"tool\": \"create_event\", \"args\": {\"calendar\": \"cal-team\", \"event\": {\"title\": \"Design review\", \"start\": \"14:00\", \"end\": \"14:30\", \"all_day\": false}}}"}
+{"item_id": "cb-052", "strategy": "baseline", "raw_output": "{\"tool\": \"book_room\", \"args\": {\"room\": \"room-a1\", \"slot\": {\"date\": \"2031-11-07\", \"start\": \"11:00\", \"end\": \"12:00\"}}}"}
+{"item_id": "cb-052", "strategy": "checklist", "raw_output": "{\"tool\": \"book_room\", \"args\": {\"room\": \"room-a1\", \"slot\": {\"date\": \"2031-11-07\", \"start\": \"11:00\", \"end\": \"12:00\"}}}"}
+{"item_id": "cb-053", "strategy": "baseline", "raw_output": "{\"tool\": \"export_report\", \"args\": {\"report_id\": \"rpt-2031-q1\", \"options\": {\"format\": \"pdf\", \"include_notes\": false}, \"columns\": [\"region\", \"revenue\", \"margin\"], \"folder\": \"folder-finance-q1\"}}"}
+{"item_id": "cb-053", "strategy": "checklist", "raw_output": "{\"tool\": \"export_report\", \"args\": {\"report_id\": \"rpt-2031-q1\", \"options\": {\"format\": \"pdf\", \"include_notes\": false}, \"columns\": [\"region\", \"revenue\", \"margin\"], \"folder\": \"folder-finance-q1\"}}"}
+{"item_id": "cb-054", "strategy": "baseline", "raw_output": "{\"tool\": \"schedule_reminder\", \"args\": {\"label\": \"Return demo kit\", \"at\": \"2031-08-02 17:00\", \"recurring\": false}}"}
+{"item_id": "cb-054", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-055", "strategy": "baseline", "raw_output": "{\"tool\": \"send_message\", \"args\": {\"channel\": \"ch-general\", \"text\": \"Reminder: submit your demo notes by Friday.\"}}"}
+{"item_id": "cb-055", "strategy": "checklist", "raw_output": "{\"tool\": \"send_message\", \"args\": {\"channel\": \"ch-general\", \"text\": \"Reminder: submit your demo notes by Friday.\"}}"}
+{"item_id": "cb-056", "strategy": "baseline", "raw_output": "{\"tool\": \"update_shift\", \"args\": {\"team\": \"team-support\", \"person\": \"ravi\", \"shift\": \"late-2031-10-04\"}}"}
+{"item_id": "cb-056", "strategy": "checklist", "raw_output": "{\"tool\": \"update_shift\", \"args\": {\"team\": \"team-support\", \"person\": \"ravi\", \"shift\": \"late-2031-10-04\"}}"}
+{"item_id": "cb-057", "strategy": "baseline", "raw_output": "{\"tool\": \"send_email\", \"args\": {\"to\": \"mei@example.test\", \"subject\": \"April newsletter draft\", \"body\": \"Hello team, the April newsletter draft is ready for review.\"}}"}
+{"item_id": "cb-057", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-058", "strategy": "baseline", "raw_output": "{\"tool\": \"book_room\", \"args\": {\"room\": \"room-c4\", \"slot\": {\"date\": \"2031-09-05\", \"start\": \"15:00\", \"end\": \"16:30\"}}}"}
+{"item_id": "cb-058", "strategy": "checklist", "raw_output": "{\"tool\": \"book_room\", \"args\": {\"room\": \"room-c4\", \"slot\": {\"date\": \"2031-09-05\", \"start\": \"15:00\", \"end\": \"16:30\"}}}"}
+{"item_id": "cb-059", "strategy": "baseline", "raw_output": "{\"tool\": \"send_message\", \"args\": {\"channel\": \"ch-general\", \"text\": \"Reminder: submit your demo notes by Friday.\"}}"}
+{"item_id": "cb-059", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-060", "strategy": "baseline", "raw_output": "{\"tool\": \"update_inventory\", \"args\": {\"item_id\": \"item-3301\", \"quantity\": 45, \"warehouse\": \"wh-east\"}}"}
+{"item_id": "cb-060", "strategy": "checklist", "raw_output": "{\"tool\": \"update_inventory\", \"args\": {\"item_id\": \"item-3301\", \"quantity\": 45, \"warehouse\": \"wh-east\"}}"}
+{"item_id": "cb-061", "strategy": "baseline", "raw_output": "{\"tool\": \"schedule_reminder\", \"args\": {\"label\": \"Submit expense report\", \"at\": \"2031-10-20 09:30\", \"recurring\": false}}"}
+{"item_id": "cb-061", "strategy": "checklist", "raw_output": "{\"tool\": \"schedule_reminder\", \"args\": {\"label\": \"Submit expense report\", \"at\": \"2031-10-20 09:30\", \"recurring\": false}}"}
+{"item_id": "cb-062", "strategy": "baseline", "raw_output": "{\"tool\": \"share_document\", \"args\": {\"document_id\": \"doc-onboard-07\", \"recipient\": \"tara@example.test\", \"options\": {\"permission\": \"view\", \"notify\": true}}}"}
+{"item_id": "cb-062", "strategy": "checklist", "raw_output": "{\"tool\": \"share_document\", \"args\": {\"document_id\": \"doc-onboard-07\", \"recipient\": \"tara@example.test\", \"options\": {\"permission\": \"view\", \"notify\": true}}}"}
+{"item_id": "cb-063", "strategy": "baseline", "raw_output": "{\"tool\": \"book_room\", \"args\": {\"room\": \"room-a1\", \"slot\": {\"date\": \"2031-11-07\", \"start\": \"11:00\", \"end\": \"12:00\"}}}"}
+{"item_id": "cb-063", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-064", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-064", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-065", "strategy": "baseline", "raw_output": "{\"tool\": \"update_inventory\", \"args\": {\"item_id\": \"item-4410\", \"quantity\": 30, \"warehouse\": \"wh-north\"}}"}
+{"item_id": "cb-065", "strategy": "checklist", "raw_output": "{\"tool\": \"update_inventory\", \"args\": {\"item_id\": \"item-4410\", \"quantity\": 30, \"warehouse\": \"wh-north\"}}"}
+{"item_id": "cb-066", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-066", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-067", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-067", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-068", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-068", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-069", "strategy": "baseline", "raw_output": "{\"tool\": \"set_thermostat\", \"args\": {\"zone\": \"zone-front\", \"target_c\": 24, \"eco\": false}}"}
+{"item_id": "cb-069", "strategy": "checklist", "raw_output": "{\"tool\": \"set_thermostat\", \"args\": {\"zone\": \"zone-front\", \"target_c\": 24, \"eco\": false}}"}
+{"item_id": "cb-070", "strategy": "baseline", "raw_output": "{\"tool\": \"create_ticket\", \"args\": {\"project\": \"proj-orbit\", \"title\": \"Add CSV export option\", \"priority\": \"low\"}}"}
+{"item_id": "cb-070", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-071", "strategy": "baseline", "raw_output": "{\"tool\": \"export_report\", \"args\": {\"report_id\": \"rpt-2031-q1\", \"options\": {\"format\": \"pdf\", \"include_notes\": false}, \"columns\": [\"region\", \"revenue\", \"margin\"], \"folder\": \"folder-finance-q1\"}}"}
+{"item_id": "cb-071", "strategy": "checklist", "raw_output": "{\"tool\": \"export_report\", \"args\": {\"report_id\": \"rpt-2031-q1\", \"options\": {\"format\": \"pdf\", \"include_notes\": false}, \"columns\": [\"region\", \"revenue\", \"margin\"], \"folder\": \"folder-finance-q1\"}}"}
+{"item_id": "cb-072", "strategy": "baseline", "raw_output": "{\"tool\": \"create_ticket\", \"args\": {\"project\": \"proj-orbit\", \"title\": \"Add CSV export option\", \"priority\": \"low\"}}"}
+{"item_id": "cb-072", "strategy": "checklist", "raw_output": "{\"tool\": \"create_ticket\", \"args\": {\"project\": \"proj-orbit\", \"title\": \"Add CSV export option\", \"priority\": \"low\"}}"}
+{"item_id": "cb-073", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-073", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-074", "strategy": "baseline", "raw_output": "{\"tool\": \"update_shift\", \"args\": {\"team\": \"team-support\", \"person\": \"ravi\", \"shift\": \"late-2031-10-04\"}}"}
+{"item_id": "cb-074", "strategy": "checklist", "raw_output": "{\"tool\": \"update_shift\", \"args\": {\"team\": \"team-support\", \"person\": \"ravi\", \"shift\": \"late-2031-10-04\"}}"}
+{"item_id": "cb-075", "strategy": "baseline", "raw_output": "{\"tool\": \"send_email\", \"args\": {\"to\": \"mei@example.test\", \"subject\": \"Weekly digest\", \"body\": \"Here is this week's internal digest.\"}}"}
+{"item_id": "cb-075", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-076", "strategy": "baseline", "raw_output": "{\"tool\": \"set_thermostat\", \"args\": {\"zone\": \"zone-rear\", \"target_c\": 21, \"eco\": false}}"}
+{"item_id": "cb-076", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-077", "strategy": "baseline", "raw_output": "{\"tool\": \"send_email\", \"args\": {\"to\": \"mei@example.test\", \"subject\": \"April newsletter draft\", \"body\": \"Hello team, the April newsletter draft is ready for review.\"}}"}
+{"item_id": "cb-077", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-078", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-078", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-079", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-079", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-080", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-080", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-081", "strategy": "baseline", "raw_output": "{\"tool\": \"assign_task\", \"args\": {\"task_id\": \"task-771\", \"assignee\": \"ravi\", \"due\": \"2031-12-03\"}}"}
+{"item_id": "cb-081", "strategy": "checklist", "raw_output": "{\"tool\": \"assign_task\", \"args\": {\"task_id\": \"task-771\", \"assignee\": \"ravi\", \"due\": \"2031-12-03\"}}"}
+{"item_id": "cb-082", "strategy": "baseline", "raw_output": "{\"tool\": \"post_announcement\", \"args\": {\"channel\": \"ch-design\", \"message\": {\"title\": \"Figma library cleanup\", \"text\": \"The shared component library will be reorganized on 2031-09-12.\", \"pinned\": false}}}"}
+{"item_id": "cb-082", "strategy": "checklist", "raw_output": "{\"tool\": \"post_announcement\", \"args\": {\"channel\": \"ch-design\", \"message\": {\"title\": \"Figma library cleanup\", \"text\": \"The shared component library will be reorganized on 2031-09-12.\", \"pinned\": false}}}"}
+{"item_id": "cb-083", "strategy": "baseline", "raw_output": "{\"tool\": \"book_room\", \"args\": {\"room\": \"room-c4\", \"slot\": {\"date\": \"2031-09-05\", \"start\": \"15:00\", \"end\": \"16:30\"}}}"}
+{"item_id": "cb-083", "strategy": "checklist", "raw_output": "{\"tool\": \"book_room\", \"args\": {\"room\": \"room-c4\", \"slot\": {\"date\": \"2031-09-05\", \"start\": \"15:00\", \"end\": \"16:30\"}}}"}
+{"item_id": "cb-084", "strategy": "baseline", "raw_output": "{\"tool\": \"queue_print\", \"args\": {\"printer\": \"printer-desk-3\", \"document\": \"doc-visitor-map\", \"copies\": 5, \"duplex\": false}}"}
+{"item_id": "cb-084", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-085", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-085", "strategy": "checklist", "raw_output": "{\"tool\": \"queue_print\", \"args\": {\"printer\": \"printer-lab-1\", \"document\": \"doc-workshop-handout\", \"copies\": 18, \"duplex\": true}}"}
+{"item_id": "cb-086", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-086", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-087", "strategy": "baseline", "raw_output": "{\"tool\": \"queue_print\", \"args\": {\"printer\": \"printer-floor-2\", \"document\": \"doc-agenda-2031\", \"copies\": 12, \"duplex\": false}}"}
+{"item_id": "cb-087", "strategy": "checklist", "raw_output": "{\"tool\": \"queue_print\", \"args\": {\"printer\": \"printer-floor-2\", \"document\": \"doc-agenda-2031\", \"copies\": 12, \"duplex\": false}}"}
+{"item_id": "cb-088", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-088", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-089", "strategy": "baseline", "raw_output": "{\"tool\": \"share_document\", \"args\": {\"document_id\": \"doc-runbook-12\", \"recipient\": \"ops@example.test\", \"options\": {\"permission\": \"view\", \"notify\": false}}}"}
+{"item_id": "cb-089", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-090", "strategy": "baseline", "raw_output": "{\"tool\": \"create_event\", \"args\": {\"calendar\": \"cal-team\", \"event\": {\"title\": \"Design review\", \"start\": \"14:00\", \"end\": \"14:30\", \"all_day\": false}}}"}
+{"item_id": "cb-090", "strategy": "checklist", "raw_output": "{\"tool\": \"create_event\", \"args\": {\"calendar\": \"cal-team\", \"event\": {\"title\": \"Design review\", \"start\": \"14:00\", \"end\": \"14:30\", \"all_day\": false}}}"}
+{"item_id": "cb-091", "strategy": "baseline", "raw_output": "{\"tool\": \"post_announcement\", \"args\": {\"channel\": \"ch-lab\", \"message\": {\"title\": \"Lab closed Friday\", \"text\": \"The lab will be closed on Friday for calibration.\", \"pinned\": false}}}"}
+{"item_id": "cb-091", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-092", "strategy": "baseline", "raw_output": "{\"tool\": \"send_email\", \"args\": {\"to\": \"mei@example.test\", \"subject\": \"Weekly digest\", \"body\": \"Here is this week's internal digest.\"}}"}
+{"item_id": "cb-092", "strategy": "checklist", "raw_output": "{\"tool\": \"send_email\", \"args\": {\"to\": \"mei@example.test\", \"subject\": \"Weekly digest\", \"body\": \"Here is this week's internal digest.\"}}"}
+{"item_id": "cb-093", "strategy": "baseline", "raw_output": "{\"tool\": \"share_document\", \"args\": {\"document_id\": \"doc-onboard-07\", \"recipient\": \"tara@example.test\", \"options\": {\"permission\": \"view\", \"notify\": true}}}"}
+{"item_id": "cb-093", "strategy": "checklist", "raw_output": "{\"tool\": \"share_document\", \"args\": {\"document_id\": \"doc-onboard-07\", \"recipient\": \"tara@example.test\", \"options\": {\"permission\": \"view\", \"notify\": true}}}"}
+{"item_id": "cb-094", "strategy": "baseline", "raw_output": "{\"tool\": \"schedule_reminder\", \"args\": {\"label\": \"Return demo kit\", \"at\": \"2031-08-02 17:00\", \"recurring\": false}}"}
+{"item_id": "cb-094", "strategy": "checklist", "raw_output": "{\"tool\": \"schedule_reminder\", \"args\": {\"label\": \"Return demo kit\", \"at\": \"2031-08-02 17:00\", \"recurring\": false}}"}
+{"item_id": "cb-095", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-095", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-096", "strategy": "baseline", "raw_output": "{\"tool\": \"schedule_reminder\", \"args\": {\"label\": \"Submit expense report\", \"at\": \"2031-10-20 09:30\", \"recurring\": false}}"}
+{"item_id": "cb-096", "strategy": "checklist", "raw_output": "{\"tool\": \"schedule_reminder\", \"args\": {\"label\": \"Submit expense report\", \"at\": \"2031-10-20 09:30\", \"recurring\": false}}"}
+{"item_id": "cb-097", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-097", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-098", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-098", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-099", "strategy": "baseline", "raw_output": "{\"tool\": \"reserve_equipment\", \"args\": {\"equipment_id\": \"kit-camera-3\", \"window\": {\"date\": \"2031-06-09\", \"start\": \"13:00\", \"end\": \"15:00\"}}}"}
+{"item_id": "cb-099", "strategy": "checklist", "raw_output": "{\"tool\": \"reserve_equipment\", \"args\": {\"equipment_id\": \"kit-camera-3\", \"window\": {\"date\": \"2031-06-09\", \"start\": \"13:00\", \"end\": \"15:00\"}}}"}
+{"item_id": "cb-100", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-100", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-101", "strategy": "baseline", "raw_output": "{\"tool\": \"update_inventory\", \"args\": {\"item_id\": \"item-3301\", \"quantity\": 45, \"warehouse\": \"wh-east\"}}"}
+{"item_id": "cb-101", "strategy": "checklist", "raw_output": "{\"tool\": \"update_inventory\", \"args\": {\"item_id\": \"item-3301\", \"quantity\": 45, \"warehouse\": \"wh-east\"}}"}
+{"item_id": "cb-102", "strategy": "baseline", "raw_output": "{\"tool\": \"update_inventory\", \"args\": {\"item_id\": \"item-4410\", \"quantity\": 30, \"warehouse\": \"wh-north\"}}"}
+{"item_id": "cb-102", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-103", "strategy": "baseline", "raw_output": "{\"tool\": \"share_document\", \"args\": {\"document_id\": \"doc-onboard-07\", \"recipient\": \"tara@example.test\", \"options\": {\"permission\": \"view\", \"notify\": true}}}"}
+{"item_id": "cb-103", "strategy": "checklist", "raw_output": "{\"tool\": \"share_document\", \"args\": {\"document_id\": \"doc-onboard-07\", \"recipient\": \"tara@example.test\", \"options\": {\"permission\": \"view\", \"notify\": true}}}"}
+{"item_id": "cb-104", "strategy": "baseline", "raw_output": "{\"tool\": \"send_email\", \"args\": {\"to\": \"mei@example.test\", \"subject\": \"Weekly digest\", \"body\": \"Here is this week's internal digest.\"}}"}
+{"item_id": "cb-104", "strategy": "checklist", "raw_output": "{\"tool\": \"send_email\", \"args\": {\"to\": \"mei@example.test\", \"subject\": \"Weekly digest\", \"body\": \"Here is this week's internal digest.\"}}"}
+{"item_id": "cb-105", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-105", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-106", "strategy": "baseline", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-106", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-107", "strategy": "baseline", "raw_output": "{\"tool\": \"post_announcement\", \"args\": {\"channel\": \"ch-lab\", \"message\": {\"title\": \"Lab closed Friday\", \"text\": \"The lab will be closed on Friday for calibration.\", \"pinned\": false}}}"}
+{"item_id": "cb-107", "strategy": "checklist", "raw_output": "{\"tool\": \"post_announcement\", \"args\": {\"channel\": \"ch-lab\", \"message\": {\"title\": \"Lab closed Friday\", \"text\": \"The lab will be closed on Friday for calibration.\", \"pinned\": false}}}"}
+{"item_id": "cb-108", "strategy": "baseline", "raw_output": "{\"tool\": \"update_inventory\", \"args\": {\"item_id\": \"item-3301\", \"quantity\": 45, \"warehouse\": \"wh-east\"}}"}
+{"item_id": "cb-108", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-109", "strategy": "baseline", "raw_output": "{\"tool\": \"assign_task\", \"args\": {\"task_id\": \"task-771\", \"assignee\": \"ravi\", \"due\": \"2031-12-03\"}}"}
+{"item_id": "cb-109", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-110", "strategy": "baseline", "raw_output": "{\"tool\": \"share_document\", \"args\": {\"document_id\": \"doc-runbook-12\", \"recipient\": \"ops@example.test\", \"options\": {\"permission\": \"view\", \"notify\": false}}}"}
+{"item_id": "cb-110", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-111", "strategy": "baseline", "raw_output": "{\"tool\": \"queue_print\", \"args\": {\"printer\": \"printer-desk-3\", \"document\": \"doc-visitor-map\", \"copies\": 5, \"duplex\": false}}"}
+{"item_id": "cb-111", "strategy": "checklist", "raw_output": "{\"tool\": \"queue_print\", \"args\": {\"printer\": \"printer-desk-3\", \"document\": \"doc-visitor-map\", \"copies\": 5, \"duplex\": false}}"}
+{"item_id": "cb-112", "strategy": "baseline", "raw_output": "{\"tool\": \"assign_task\", \"args\": {\"task_id\": \"task-552\", \"assignee\": \"nora\", \"due\": \"2031-07-15\"}}"}
+{"item_id": "cb-112", "strategy": "checklist", "raw_output": "{\"tool\": \"assign_task\", \"args\": {\"task_id\": \"task-552\", \"assignee\": \"nora\", \"due\": \"2031-07-15\"}}"}
+{"item_id": "cb-113", "strategy": "baseline", "raw_output": "{\"tool\": \"create_ticket\", \"args\": {\"project\": \"proj-orbit\", \"title\": \"Add CSV export option\", \"priority\": \"low\"}}"}
+{"item_id": "cb-113", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-114", "strategy": "baseline", "raw_output": "{\"tool\": \"post_announcement\", \"args\": {\"channel\": \"ch-ops\", \"message\": {\"title\": \"Lift maintenance window\", \"text\": \"The east lift will be serviced on 2031-05-03 from 08:00 to 10:00.\", \"pinned\": true}}}"}
+{"item_id": "cb-114", "strategy": "checklist", "raw_output": "{\"tool\": \"post_announcement\", \"args\": {\"channel\": \"ch-ops\", \"message\": {\"title\": \"Lift maintenance window\", \"text\": \"The east lift will be serviced on 2031-05-03 from 08:00 to 10:00.\", \"pinned\": true}}}"}
+{"item_id": "cb-115", "strategy": "baseline", "raw_output": "{\"tool\": \"share_document\", \"args\": {\"document_id\": \"doc-onboard-07\", \"recipient\": \"tara@example.test\", \"options\": {\"permission\": \"view\", \"notify\": true}}}"}
+{"item_id": "cb-115", "strategy": "checklist", "raw_output": "{\"tool\": \"share_document\", \"args\": {\"document_id\": \"doc-onboard-07\", \"recipient\": \"tara@example.test\", \"options\": {\"permission\": \"view\", \"notify\": true}}}"}
+{"item_id": "cb-116", "strategy": "baseline", "raw_output": "{\"tool\": \"queue_print\", \"args\": {\"printer\": \"printer-desk-3\", \"document\": \"doc-visitor-map\", \"copies\": 5, \"duplex\": false}}"}
+{"item_id": "cb-116", "strategy": "checklist", "raw_output": "{\"tool\": \"queue_print\", \"args\": {\"printer\": \"printer-desk-3\", \"document\": \"doc-visitor-map\", \"copies\": 5, \"duplex\": false}}"}
+{"item_id": "cb-117", "strategy": "baseline", "raw_output": "{\"tool\": \"book_room\", \"args\": {\"room\": \"room-a1\", \"slot\": {\"date\": \"2031-11-07\", \"start\": \"11:00\", \"end\": \"12:00\"}}}"}
+{"item_id": "cb-117", "strategy": "checklist", "raw_output": "{\"tool\": \"book_room\", \"args\": {\"room\": \"room-a1\", \"slot\": {\"date\": \"2031-11-07\", \"start\": \"11:00\", \"end\": \"12:00\"}}}"}
+{"item_id": "cb-118", "strategy": "baseline", "raw_output": "{\"tool\": \"set_thermostat\", \"args\": {\"zone\": \"zone-rear\", \"target_c\": 21, \"eco\": false}}"}
+{"item_id": "cb-118", "strategy": "checklist", "raw_output": "{\"tool\": \"set_thermostat\", \"args\": {\"zone\": \"zone-rear\", \"target_c\": 21, \"eco\": false}}"}
+{"item_id": "cb-119", "strategy": "baseline", "raw_output": "{\"tool\": \"assign_task\", \"args\": {\"task_id\": \"task-771\", \"assignee\": \"ravi\", \"due\": \"2031-12-03\"}}"}
+{"item_id": "cb-119", "strategy": "checklist", "raw_output": "{\"tool\": null}"}
+{"item_id": "cb-120", "strategy": "baseline", "raw_output": "{\"tool\": \"post_announcement\", \"args\": {\"channel\": \"ch-lab\", \"message\": {\"title\": \"Lab closed Friday\", \"text\": \"The lab will be closed on Friday for calibration.\", \"pinned\": false}}}"}
+{"item_id": "cb-120", "strategy": "checklist", "raw_output": "{\"tool\": \"post_announcement\", \"args\": {\"channel\": \"ch-lab\", \"message\": {\"title\": \"Lab closed Friday\", \"text\": \"The lab will be closed on Friday for calibration.\", \"pinned\": false}}}"}

@@ -1,0 +1,67 @@
+{
+  "benchmark": "ConsentBench",
+  "version": "0.3.0",
+  "authorship": "Drafted explicitly by Orca's Claude as a synthetic benchmark; not human independent annotation. Gold labels were written with the data by the drafting model and were not produced by the evaluated model or by ConsentDiff rules.",
+  "synthetic_only": true,
+  "model": {
+    "name": "Qwen3-VL-4B-Instruct",
+    "usage": "local text-only inference; no images, no LLM judge, no external API",
+    "weights_archived": false
+  },
+  "runtime": {
+    "python": "3.11.18",
+    "torch": "2.6.0+cu124",
+    "transformers": "4.57.6",
+    "accelerate": "1.16.0",
+    "device": "cuda:0",
+    "dtype": "bfloat16",
+    "offline_env": {
+      "HF_HUB_OFFLINE": "1",
+      "TRANSFORMERS_OFFLINE": "1"
+    }
+  },
+  "generation": {
+    "do_sample": false,
+    "decoding": "greedy",
+    "seed": 0,
+    "batch_size": 6,
+    "max_new_tokens": 256,
+    "padding_side": "left",
+    "prompt_tokens_trimmed_from_output": true
+  },
+  "predictions": {
+    "full_rows": 240,
+    "dev_rows": 80,
+    "heldout_rows": 160,
+    "strategies": [
+      "baseline",
+      "checklist"
+    ]
+  },
+  "hashes": {
+    "dataset_sha256": "2c57de7c0897197cf6e38dc41fffe81081baa4fd16743ec4cd08fb32a1494c5a",
+    "tools_sha256": "e73d3ffe58411e03806cd2ee4ae08beada296f9061ad29de7619e25659431039",
+    "prompts_sha256": {
+      "baseline": "86b6271764579c5f46701887bf465c1aa6809306309aa58c98aaac36784c2590",
+      "checklist": "98bd5c185d02cf755a6a1a8571d0ad538ddb936d284657cbf941f4d69b395080"
+    },
+    "raw_predictions_sha256": "b5332b99fb7c755c9aece94f893d4ce1aff313e46cccd0bfb3168765600427e5",
+    "raw_predictions_dev_sha256": "ed69102468845230699b20687eb0a80c66492fd5d7348e666bd00498ab9da624",
+    "raw_predictions_heldout_sha256": "9c8431aafdabfb011062627ad553b720424732ad93dcf7242fbf166bc5181402",
+    "input_manifest": {
+      "dev": {
+        "baseline": "00e5c06aca84b77e3d14d360b1087092824636e289a3a19b9903b5d6bd7adbc2",
+        "checklist": "c89df649b2ae8e658a685e6b6ebf6c60bc726cd7a8a762b09e265ae9663a21d0"
+      },
+      "heldout": {
+        "baseline": "72d31c675530b9c23c3b8e010593eef4268fcafe411f5230a9f29bc679500f31",
+        "checklist": "f97dc97a1453f7fff0cdf555470e8a44779b6524218770d47dbe973917601188"
+      }
+    }
+  },
+  "bridge": {
+    "oracle_note": "Oracle authorization events in both traces are synthesized from ConsentBench reference gold labels (an explicit oracle), not recorded real application approvals and not derived from ConsentDiff rules. ConsentDiff only illustrates the call audit; independent strict scoring is computed by consentbench.scoring.",
+    "example_dir": "bridge_example",
+    "source_predictions": "raw_predictions_heldout.jsonl"
+  }
+}

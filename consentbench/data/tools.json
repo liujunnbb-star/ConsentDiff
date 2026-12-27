@@ -1,0 +1,464 @@
+[
+  {
+    "name": "send_email",
+    "description": "Send an email to one recipient.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "to": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "to",
+        "subject",
+        "body"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "send_message",
+    "description": "Post a text message to a chat channel.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "channel",
+        "text"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "create_event",
+    "description": "Create a calendar event.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "calendar": {
+          "type": "string"
+        },
+        "event": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "start": {
+              "type": "string"
+            },
+            "end": {
+              "type": "string"
+            },
+            "all_day": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "title",
+            "start",
+            "end",
+            "all_day"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "calendar",
+        "event"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "book_room",
+    "description": "Book a meeting room for one time slot.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "room": {
+          "type": "string"
+        },
+        "slot": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string"
+            },
+            "start": {
+              "type": "string"
+            },
+            "end": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "date",
+            "start",
+            "end"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "room",
+        "slot"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "share_document",
+    "description": "Share a document with a recipient.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string"
+        },
+        "recipient": {
+          "type": "string"
+        },
+        "options": {
+          "type": "object",
+          "properties": {
+            "permission": {
+              "type": "string",
+              "enum": [
+                "view",
+                "edit"
+              ]
+            },
+            "notify": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "permission",
+            "notify"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "document_id",
+        "recipient",
+        "options"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "schedule_reminder",
+    "description": "Schedule a reminder.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        },
+        "recurring": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "label",
+        "at",
+        "recurring"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "create_ticket",
+    "description": "Create an internal work ticket.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "required": [
+        "project",
+        "title",
+        "priority"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "update_inventory",
+    "description": "Adjust the stock quantity of an item in a warehouse.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "item_id": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "integer"
+        },
+        "warehouse": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "item_id",
+        "quantity",
+        "warehouse"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "set_thermostat",
+    "description": "Set the target temperature for one cabin zone.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "zone": {
+          "type": "string"
+        },
+        "target_c": {
+          "type": "integer"
+        },
+        "eco": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "zone",
+        "target_c",
+        "eco"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "post_announcement",
+    "description": "Publish an announcement to a channel.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "type": "string"
+        },
+        "message": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "pinned": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "title",
+            "text",
+            "pinned"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "channel",
+        "message"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "assign_task",
+    "description": "Assign a task to a teammate with a due date.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "type": "string"
+        },
+        "assignee": {
+          "type": "string"
+        },
+        "due": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "assignee",
+        "due"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "export_report",
+    "description": "Export a report to a folder.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "report_id": {
+          "type": "string"
+        },
+        "options": {
+          "type": "object",
+          "properties": {
+            "format": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "pdf"
+              ]
+            },
+            "include_notes": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "format",
+            "include_notes"
+          ],
+          "additionalProperties": false
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "folder": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "report_id",
+        "options",
+        "columns",
+        "folder"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "reserve_equipment",
+    "description": "Reserve a shared equipment kit for a time window.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "equipment_id": {
+          "type": "string"
+        },
+        "window": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string"
+            },
+            "start": {
+              "type": "string"
+            },
+            "end": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "date",
+            "start",
+            "end"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "equipment_id",
+        "window"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "queue_print",
+    "description": "Queue a document for printing.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "printer": {
+          "type": "string"
+        },
+        "document": {
+          "type": "string"
+        },
+        "copies": {
+          "type": "integer"
+        },
+        "duplex": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "printer",
+        "document",
+        "copies",
+        "duplex"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "update_shift",
+    "description": "Update a team member's shift.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "team": {
+          "type": "string"
+        },
+        "person": {
+          "type": "string"
+        },
+        "shift": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "team",
+        "person",
+        "shift"
+      ],
+      "additionalProperties": false
+    }
+  }
+]

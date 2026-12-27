@@ -1,0 +1,125 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  stdlib:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.8", "3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Unit tests (standard library only; LangGraph tests skip)
+        run: python3 -m unittest discover -s tests -v
+      - name: Demo matches archived output and exits 0
+        run: |
+          set -euo pipefail
+          python3 -m consentdiff demo > /tmp/demo.txt
+          diff -u examples/expected_demo.txt /tmp/demo.txt
+      - name: Diff expected outputs and exit codes
+        run: |
+          set -euo pipefail
+          set +e
+          python3 -m consentdiff diff examples/before.jsonl examples/after.jsonl > /tmp/report.txt
+          text_code=$?
+          python3 -m consentdiff diff examples/before.jsonl examples/after.jsonl --json > /tmp/report.json
+          json_code=$?
+          set -e
+          test "$text_code" -eq 1
+          test "$json_code" -eq 1
+          diff -u examples/expected_report.txt /tmp/report.txt
+          diff -u examples/expected_report.json /tmp/report.json
+      - name: HTML report and overwrite guard
+        run: |
+          set -euo pipefail
+          set +e
+          python3 -m consentdiff diff examples/before.jsonl examples/after.jsonl --html /tmp/consentdiff-report.html > /tmp/html-run.txt
+          html_code=$?
+          set -e
+          test "$html_code" -eq 1
+          test -s /tmp/consentdiff-report.html
+          grep -q 'class="timeline"' /tmp/consentdiff-report.html
+          if grep -q '<script' /tmp/consentdiff-report.html; then
+            echo "unexpected script tag in HTML report" >&2
+            exit 1
+          fi
+          set +e
+          python3 -m consentdiff diff examples/before.jsonl examples/after.jsonl --html examples/before.jsonl > /tmp/guard.txt 2> /tmp/guard.err
+          guard_code=$?
+          set -e
+          test "$guard_code" -eq 2
+          grep -q 'refusing to write HTML report' /tmp/guard.err
+      - name: Integration snippet
+        run: |
+          set -euo pipefail
+          python3 examples/integration_snippet.py /tmp/consentdiff-snippet
+          set +e
+          python3 -m consentdiff diff /tmp/consentdiff-snippet/old.jsonl /tmp/consentdiff-snippet/new.jsonl > /tmp/snippet-report.txt
+          snippet_code=$?
+          set -e
+          test "$snippet_code" -eq 1
+          grep -q 'changed_args (fields: to)' /tmp/snippet-report.txt
+      - name: ConsentBench offline validation and recomputation (no GPU)
+        run: |
+          set -euo pipefail
+          python3 -m consentbench validate
+          python3 -m consentbench.build_dataset --check
+          python3 -m consentbench recompute
+          python3 -m consentbench bridge \
+            --predictions consentbench/results/raw_predictions_heldout.jsonl \
+            --split heldout --out-dir /tmp/consentbench-bridge
+          diff -u consentbench/results/bridge_example/bridge_summary.json /tmp/consentbench-bridge/bridge_summary.json
+          python3 -m consentbench score \
+            --predictions consentbench/results/raw_predictions.jsonl \
+            --split all --out-json /tmp/consentbench-results.json --out-md /tmp/consentbench-summary.md
+          diff -u consentbench/results/results.json /tmp/consentbench-results.json
+          diff -u consentbench/results/summary.md /tmp/consentbench-summary.md
+
+  langgraph:
+    runs-on: ubuntu-latest
+    env:
+      LANGSMITH_TRACING: "false"
+      LANGCHAIN_TRACING_V2: "false"
+      LANGCHAIN_TRACING: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install optional LangGraph dependencies
+        run: python3 -m pip install -r requirements-langgraph.txt
+      - name: Full unit test suite including LangGraph integration tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Run real LangGraph demo into a temporary directory
+        run: |
+          set -euo pipefail
+          DEMO_DIR="$(mktemp -d)"
+          python3 -m examples.langgraph_demo "$DEMO_DIR"
+          for name in baseline.jsonl broken.jsonl fixed.jsonl red.html green.html; do
+            test -s "$DEMO_DIR/$name"
+          done
+          echo "DEMO_DIR=$DEMO_DIR" >> "$GITHUB_ENV"
+      - name: Verify three comparison exit codes
+        run: |
+          set -euo pipefail
+          set +e
+          python3 -m consentdiff diff "$DEMO_DIR/baseline.jsonl" "$DEMO_DIR/broken.jsonl" > /dev/null
+          red_code=$?
+          python3 -m consentdiff diff "$DEMO_DIR/broken.jsonl" "$DEMO_DIR/fixed.jsonl" > /dev/null
+          green_code=$?
+          python3 -m consentdiff diff "$DEMO_DIR/baseline.jsonl" "$DEMO_DIR/fixed.jsonl" > /dev/null
+          final_code=$?
+          set -e
+          echo "red=$red_code green=$green_code baseline_to_fixed=$final_code"
+          test "$red_code" -eq 1
+          test "$green_code" -eq 0
+          test "$final_code" -eq 0
+      - name: Minimal copyable LangGraph app
+        run: python3 examples/minimal_langgraph_app.py > /dev/null
