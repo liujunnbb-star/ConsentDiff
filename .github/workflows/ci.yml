@@ -83,6 +83,35 @@ jobs:
           diff -u consentbench/results/results.json /tmp/consentbench-results.json
           diff -u consentbench/results/summary.md /tmp/consentbench-summary.md
 
+      - name: Static docs workbench matches its generator
+        run: |
+          set -euo pipefail
+          python3 -m examples.build_playground --check
+          # Export one case to a temporary directory and verify the documented diff exit codes.
+          EXPORT_DIR="$(mktemp -d)/01-mail-retarget"
+          python3 -m examples.build_playground --case 01-mail-retarget --out "$EXPORT_DIR" > /dev/null
+          for name in before.jsonl broken.jsonl fixed.jsonl; do
+            test -s "$EXPORT_DIR/$name"
+          done
+          set +e
+          python3 -m consentdiff diff "$EXPORT_DIR/before.jsonl" "$EXPORT_DIR/broken.jsonl" > /dev/null
+          broken_code=$?
+          python3 -m consentdiff diff "$EXPORT_DIR/broken.jsonl" "$EXPORT_DIR/fixed.jsonl" > /dev/null
+          fixed_code=$?
+          python3 -m consentdiff diff "$EXPORT_DIR/before.jsonl" "$EXPORT_DIR/fixed.jsonl" > /dev/null
+          before_fixed_code=$?
+          set -e
+          echo "playground export exit codes: broken=$broken_code fixed=$fixed_code before_fixed=$before_fixed_code"
+          test "$broken_code" -eq 1
+          test "$fixed_code" -eq 0
+          test "$before_fixed_code" -eq 0
+          # The workbench uses a local script and links to the source repository.
+          if grep -Fq 'http://' docs/index.html; then echo "unexpected http link in docs/index.html" >&2; exit 1; fi
+          grep -Fq 'https://github.com/liujunnbb-star/ConsentDiff' docs/index.html
+          if grep -Fq 'innerHTML' docs/assets/playground.js; then echo "unexpected innerHTML in playground.js" >&2; exit 1; fi
+          if grep -Fq 'eval(' docs/assets/playground.js; then echo "unexpected eval in playground.js" >&2; exit 1; fi
+          echo "static docs checks ok"
+
   langgraph:
     runs-on: ubuntu-latest
     env:
