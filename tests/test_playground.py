@@ -508,5 +508,46 @@ class TemplateStyleTests(unittest.TestCase):
             self.assertIn(marker, template, marker)
 
 
+class WorkbenchExplorerWiringTests(unittest.TestCase):
+    def test_paired_line_shows_one_language_and_table_headers_stay_whole(self):
+        css = CSS.read_text(encoding="utf-8")
+        self.assertIn('html[lang="en"] .paired [lang="zh-CN"],', css)
+        self.assertIn('html[lang="zh-CN"] .paired [lang="en"] { display: none; }', css)
+        self.assertIn("white-space: nowrap; overflow-wrap: normal; word-break: normal;", css)
+        data, text = island_data()
+        self.assertIn('<p class="paired" id="paired-line"><span lang="en">', text)
+        self.assertIn('<span lang="zh-CN">', text)
+        self.assertEqual(data["ui"]["en"]["evidenceCaption"], "First round · VL-4B · heldout split · 80 items · 20 groups")
+        self.assertEqual(data["ui"]["zh"]["evidenceCaption"], "首轮 · VL-4B · 留出集 · 80 条 · 20 组")
+        self.assertIn("first-round Qwen3-VL-4B-Instruct run", text)
+        self.assertIn("首轮单个本地 Qwen3-VL-4B-Instruct 模型", text)
+        self.assertIn("Claude-drafted synthetic", text)
+        self.assertNotIn("hand-authored", text)
+        self.assertNotIn("手写", text)
+
+    def test_explorer_links_follow_the_interface_language(self):
+        template = (TEMPLATE_DIR / "index.template.html").read_text(encoding="utf-8")
+        js = JS.read_text(encoding="utf-8")
+        text = INDEX.read_text(encoding="utf-8")
+        data, _ = island_data()
+        self.assertIn('href="bench.html#lang=en&model=vl&item=cb-085" data-explorer-link="1"', template)
+        self.assertIn('href="bench.html#lang=en&model=coder&item=cb-085" data-explorer-second="1"', template)
+        self.assertIn('data-explorer-link="1" data-i18n="navExplorer"', template)
+        self.assertIn('en: "bench.html#lang=en&model=vl&item=cb-085"', js)
+        self.assertIn('zh: "bench.html#lang=zh&model=coder&item=cb-004"', js)
+        self.assertIn('en: "bench.html#lang=en&model=coder&item=cb-085"', js)
+        self.assertIn('zh: "bench.html#lang=zh&model=coder&item=cb-004"', js)
+        self.assertIn('querySelectorAll("[data-explorer-link]")', js)
+        self.assertIn('querySelectorAll("[data-explorer-second]")', js)
+        for key in ("navExplorer", "explorerCtaText", "explorerCtaLink", "explorerSecondLink"):
+            self.assertTrue(data["ui"]["en"][key].strip(), key)
+            self.assertTrue(data["ui"]["zh"][key].strip(), key)
+        self.assertIn('class="explorer-cta"', text)
+        self.assertIn('id="explorer-link"', text)
+        self.assertIn('id="explorer-second-link"', text)
+        self.assertIn("Open the heldout explorer", text)
+        self.assertIn("Second run: Coder-30B in the explorer", text)
+
+
 if __name__ == "__main__":
     unittest.main()

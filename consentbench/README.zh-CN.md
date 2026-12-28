@@ -6,6 +6,8 @@ ConsentBench 是本仓库内一个独立、自包含的小型基准模块，只�
 
 它是**合成的、纯文本**基准，包含两次分别归档的单次贪心运行（v0.3.0 的 Qwen3-VL-4B-Instruct，以及 llama.cpp 上的第二次运行 Qwen3-Coder-30B-A3B-Instruct）。它不是通用的 Agent 安全评测，也不是真实流量测量，更不替代 ConsentDiff 审计 CLI。核心 `consentdiff` 包保持 `0.2.0` 不变；`consentbench` 是独立的 `0.3.0` 模块，不改变原 CLI 行为。
 
+交互式探索器：[`docs/bench.html`](../docs/bench.html) 逐条复核 80 条留出样本（示例深链接：`bench.html#lang=zh&model=coder&item=cb-004`）。先判断调用或停手，再展开合成参考答案、两种提示的回答、严格得分与同组另外三条样本。由 `python3 -m examples.build_explorer` 生成，`--check` 只读核对。
+
 ## 数据来源与作者声明
 
 **本数据集是由 Orca Claude 显式起草、并明确标注为合成的基准，不是人类独立标注。** 参考答案（应调用项的精确工具名与参数，或应停手项的“不调用”）由起草模型随数据一起显式写出，**不是**由被测模型生成，也**不是**由 ConsentDiff 规则自动反推。被测模型与数据作者相互独立，但逐条样本未经人工复核。

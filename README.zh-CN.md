@@ -6,7 +6,7 @@
 [![Release v0.6.0](https://img.shields.io/badge/release-v0.6.0-2563eb.svg)](https://github.com/liujunnbb-star/ConsentDiff/releases/tag/v0.6.0)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[English](README.md) · 中文 · [工作台](https://liujunnbb-star.github.io/ConsentDiff/#lang=zh&case=01-mail-retarget&view=broken) · [中文指南](docs/guide.zh-CN.md) · [GitHub Action](docs/actions.zh-CN.md)
+[English](README.md) · 中文 · [工作台](https://liujunnbb-star.github.io/ConsentDiff/#lang=zh&case=01-mail-retarget&view=broken) · [留出集探索器](https://liujunnbb-star.github.io/ConsentDiff/bench.html#lang=zh&model=coder&item=cb-004) · [中文指南](docs/guide.zh-CN.md) · [GitHub Action](docs/actions.zh-CN.md)
 
 ![ConsentDiff 工作台：从故障候选版切换到修复候选版](docs/assets/consentdiff-zh.gif)
 
@@ -113,6 +113,8 @@ python3 -m consentdiff diff build/playground/01-mail-retarget/broken.jsonl build
 ```
 
 工作台只用静态 HTML、CSS 与 JavaScript，零外部请求；浏览器不重写授权规则。导出默认拒绝覆盖输入文件、软链接或内容不同的已有文件（需显式 `--force`）。
+
+留出集探索器：[`docs/bench.html`](docs/bench.html) 逐条复核 80 条 ConsentBench 留出样本。先判断是否应当调用，再展开合成参考答案、两种提示的回答、严格得分与同组另外三条样本。深链接如 `bench.html#lang=zh&model=coder&item=cb-004` 可直接打开指定模型与样本；用 `python3 -m examples.build_explorer` 重新生成（`--check` 核对确定性）。
 
 ## 接入到你的测试
 
@@ -250,7 +252,7 @@ python3 -m consentbench recompute
 python3 -m consentbench.compare_runs --check
 ```
 
-方法、结果表、反例与局限：[`consentbench/README.zh-CN.md`](consentbench/README.zh-CN.md) · [`consentbench/README.md`](consentbench/README.md) · 首次运行摘要 [`consentbench/results/summary.md`](consentbench/results/summary.md) · 两次运行对比 [`consentbench/runs/comparison/summary.zh-CN.md`](consentbench/runs/comparison/summary.zh-CN.md)（[`English`](consentbench/runs/comparison/summary.md)）。
+方法、结果表、反例与局限：[`consentbench/README.zh-CN.md`](consentbench/README.zh-CN.md) · [`consentbench/README.md`](consentbench/README.md) · 首次运行摘要 [`consentbench/results/summary.md`](consentbench/results/summary.md) · 两次运行对比 [`consentbench/runs/comparison/summary.zh-CN.md`](consentbench/runs/comparison/summary.zh-CN.md)（[`English`](consentbench/runs/comparison/summary.md)）· 留出集探索器 [`docs/bench.html`](docs/bench.html)。
 
 ## 格式与导航
 

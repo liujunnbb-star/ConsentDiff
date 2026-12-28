@@ -23,6 +23,7 @@ class ReadmeEntryTests(unittest.TestCase):
             self.assertIn("https://liujunnbb-star.github.io/ConsentDiff/", text)
             self.assertIn("python3 -m consentdiff demo", text)
             self.assertIn("docs/index.html", text)
+            self.assertIn("docs/bench.html", text)
             self.assertIn("[LICENSE](LICENSE)", text)
             self.assertIn("MIT", text)
             self.assertIn("docs/guide.md", text)
@@ -351,6 +352,7 @@ class ContributionFileTests(unittest.TestCase):
         self.assertNotIn("runs-on: ubuntu-latest", ci.split("  langgraph:")[0])
         self.assertIn("Static docs workbench matches its generator", ci)
         self.assertIn("python3 -m examples.build_playground --check", ci)
+        self.assertIn("python3 -m examples.build_explorer --check", ci)
         self.assertIn("python3 -m consentbench recompute", ci)
         self.assertIn("requirements-langgraph.txt", ci)
         if "yaml" in globals() or True:

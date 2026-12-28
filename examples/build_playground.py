@@ -59,6 +59,7 @@ UI_TEXT = {
         "brandSub": "Audit workbench",
         "navWorkbench": "Workbench",
         "navEvidence": "Benchmark evidence",
+        "navExplorer": "Heldout explorer",
         "navLimits": "Audit limits",
         "navRepo": "GitHub repo",
         "langGroup": "Language",
@@ -110,8 +111,11 @@ UI_TEXT = {
         "exit1": "1 — at least one new or regressed case",
         "exit2": "2 — invalid input: missing file, bad JSON, schema error, or mismatched case ids",
         "evidenceHeading": "Where the benchmark numbers come from",
-        "evidenceLead": "ConsentBench is a separate synthetic benchmark in this repository: 30 Claude-drafted synthetic template groups, 120 bilingual items (40 dev, 80 heldout) and 15 fictional tools. One local Qwen3-VL-4B-Instruct run, text-only, greedy decoding — a single synthetic experiment, not a significance claim or a production-safety guarantee. Data and gold labels were drafted explicitly by Claude (Orca Claude); the evaluated model is separate from the data author.",
-        "evidenceCaption": "Heldout split · 80 items · 20 groups",
+        "evidenceLead": "ConsentBench is a separate synthetic benchmark in this repository: 30 Claude-drafted synthetic template groups, 120 bilingual items (40 dev, 80 heldout) and 15 fictional tools. The table below is the first-round Qwen3-VL-4B-Instruct run (text-only, greedy decoding); the second run, Qwen3-Coder-30B-A3B-Instruct, is covered in the heldout explorer. Both are single synthetic experiments, not a significance claim or a production-safety guarantee. Data and gold labels were drafted explicitly by Claude (Orca Claude); the evaluated models are separate from the data author.",
+        "evidenceCaption": "First round · VL-4B · heldout split · 80 items · 20 groups",
+        "explorerCtaText": "Replay any of the 80 heldout items yourself: decide whether the agent should call, then reveal the synthetic gold label, both prompt answers, strict scores and the other three items in the group.",
+        "explorerCtaLink": "Open the heldout explorer",
+        "explorerSecondLink": "Second run: Coder-30B in the explorer",
         "thItem": "Heldout metric",
         "thBaseline": "Baseline prompt",
         "thChecklist": "Checklist prompt",
@@ -173,6 +177,7 @@ UI_TEXT = {
         "brandSub": "审计工作台",
         "navWorkbench": "工作台",
         "navEvidence": "基准证据",
+        "navExplorer": "留出集探索器",
         "navLimits": "审计边界",
         "navRepo": "GitHub 仓库",
         "langGroup": "语言",
@@ -224,8 +229,11 @@ UI_TEXT = {
         "exit1": "1 —— 至少有一例 new 或 regressed",
         "exit2": "2 —— 输入非法：文件缺失、JSON 错误、schema 错误或案例 ID 不一致",
         "evidenceHeading": "基准数字从哪里来",
-        "evidenceLead": "ConsentBench 是本仓库中独立的合成基准：30 个由 Claude 起草的合成模板组、120 条双语样本（40 dev、80 heldout）和 15 个虚构工具。下表是单个本地 Qwen3-VL-4B-Instruct 模型在纯文本贪心解码下的一次运行；只是一次合成实验，不做显著性宣称，也不代表生产安全结论。数据与参考答案由 Claude（Orca Claude）显式起草，被测模型与数据作者相互独立。",
-        "evidenceCaption": "留出集 · 80 条 · 20 组",
+        "evidenceLead": "ConsentBench 是本仓库中独立的合成基准：30 个由 Claude 起草的合成模板组、120 条双语样本（40 dev、80 heldout）和 15 个虚构工具。下表是首轮单个本地 Qwen3-VL-4B-Instruct 模型在纯文本贪心解码下的运行；第二次实测（Qwen3-Coder-30B-A3B-Instruct）见留出集探索器。两者都只是一次合成实验，不做显著性宣称，也不代表生产安全结论。数据与参考答案由 Claude（Orca Claude）显式起草，被测模型与数据作者相互独立。",
+        "evidenceCaption": "首轮 · VL-4B · 留出集 · 80 条 · 20 组",
+        "explorerCtaText": "亲自复核 80 条留出样本中的任意一条：先判断这次是否应当调用，再展开合成参考答案、两种提示的真实回答、严格得分以及同组另外三条样本。",
+        "explorerCtaLink": "打开留出集探索器",
+        "explorerSecondLink": "第二次实测：探索器中的 Coder-30B",
         "thItem": "留出集指标",
         "thBaseline": "baseline 提示",
         "thChecklist": "checklist 提示",
@@ -772,24 +780,16 @@ def _scenario_tabs_html(payload):
 
 
 def render_data_json(payload):
-    return json.dumps(
-        {"version": __version__, "ui": UI_TEXT, "scenarios": payload},
-        ensure_ascii=False,
-        sort_keys=False,
-        separators=(",", ":"),
-    ).replace("</", "<\\/")
-
-
-def render_data_json(payload):
     raw = json.dumps(
         {"version": __version__, "ui": UI_TEXT, "scenarios": payload},
         ensure_ascii=False,
         separators=(",", ":"),
     )
-    # Keep the JSON island safe inside <script type="application/json">.
+    # Escape every "<" plus the JS line separators as JSON Unicode escapes so
+    # the island cannot close the <script> element (any letter case) or open
+    # an HTML comment, while json.loads still returns the exact payload.
     return (
-        raw.replace("</", "<\\/")
-        .replace("<!--", "<\\!--")
+        raw.replace("<", "\\u003c")
         .replace("\u2028", "\\u2028")
         .replace("\u2029", "\\u2029")
     )

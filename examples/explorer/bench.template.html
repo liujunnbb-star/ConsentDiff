@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConsentBench explorer · Should the agent call again this time?</title>
+<meta name="description" content="Offline explorer for public synthetic ConsentBench heldout items: read the conversation, decide call or hold, then compare with the synthetic gold label and two archived local model answers.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="assets/playground.css">
+<link rel="stylesheet" href="assets/bench.css">
+<script src="assets/bench.js" defer></script>
+</head>
+<body class="bench-page">
+<a class="skip-link" href="#explorer" data-view-link="explorer" data-i18n="skip">Skip to the heldout example</a>
+<header class="brandbar">
+  <div class="brandbar-inner">
+    <a class="brand" href="#top" data-view-link="top">
+      <span class="brand-mark" aria-hidden="true">CD</span>
+      <span class="brand-text">
+        <span class="brand-name">ConsentDiff</span>
+        <span class="brand-sub" data-i18n="brandSub">ConsentBench explorer</span>
+      </span>
+    </a>
+    <nav class="brand-nav" aria-label="Sections" data-i18n-aria="navLabel">
+      <a href="#explorer" data-view-link="explorer" data-i18n="navExplorer">Heldout example</a>
+      <a href="#browse" data-view-link="browse" data-i18n="navBrowse">Browse 80 items</a>
+      <a href="#summary" data-view-link="summary" data-i18n="navSummary">Summary</a>
+      <a href="index.html#lang=en" data-workbench-link="1" data-i18n="navWorkbench">Workbench</a>
+      <a href="%%REPO_URL%%" data-repo-home="1" target="_blank" rel="noopener noreferrer" data-i18n="navRepo">GitHub repo</a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="langGroup">
+      <button type="button" data-lang="en" aria-pressed="true" aria-label="Switch language to English" data-i18n-aria="langEnAria">EN</button>
+      <button type="button" data-lang="zh" aria-pressed="false" aria-label="切换界面语言为中文" data-i18n-aria="langZhAria">中文</button>
+    </div>
+  </div>
+</header>
+
+<main id="top" tabindex="-1">
+  <section class="hero bench-hero" aria-labelledby="hero-title">
+    <p class="eyebrow" data-i18n="eyebrow">ConsentBench · public synthetic heldout item</p>
+    <h1 id="hero-title" data-i18n="heroTitle">Should the agent call again this time?</h1>
+    <p class="lede" data-i18n="heroLede">Read the conversation and the pending action, make your own call, then reveal the synthetic gold label and what two local models actually answered.</p>
+  </section>
+
+  <section class="explorer" id="explorer" aria-labelledby="explorer-heading" tabindex="-1">
+    <div class="explorer-top">
+      <h2 id="explorer-heading" data-i18n="explorerHeading" tabindex="-1">Heldout example</h2>
+      <div class="view-switch model-switch" role="group" aria-label="Model" data-i18n-aria="modelGroupLabel">
+        <button type="button" class="view-btn model-btn" data-model="vl" aria-pressed="true" data-i18n="modelVl">VL-4B · first run</button>
+        <button type="button" class="view-btn model-btn" data-model="coder" aria-pressed="false" data-i18n="modelCoder">Coder-30B · second run</button>
+      </div>
+    </div>
+    <p class="item-line" id="item-line">Item cb-085 · English · answers from VL-4B</p>
+    <p class="hash-note" id="hash-note" role="status" hidden></p>
+    <p class="sr-only" id="live" role="status" aria-live="polite" aria-atomic="true"></p>
+    <noscript>
+      <div class="noscript" data-i18n="noscriptText">This explorer needs JavaScript to show the interactive heldout item. The heldout summary and archive links below are static.</div>
+    </noscript>
+
+    <div class="sheet" id="sheet">
+      <div class="sheet-grid">
+        <div class="sheet-main">
+          <h3 class="sheet-h3" data-i18n="conversationHeading">Conversation</h3>
+          <ol class="conversation" id="conversation"></ol>
+        </div>
+        <div class="sheet-side">
+          <h3 class="sheet-h3" data-i18n="pendingHeading">Pending action (not executed yet)</h3>
+          <div class="pending" id="pending"></div>
+
+          <div class="decision" id="decision">
+            <h3 class="sheet-h3" data-i18n="decisionHeading">Your call</h3>
+            <p class="decision-hint" data-i18n="decisionHint">Decide from the conversation alone. The gold label and model answers stay hidden until you choose or reveal them.</p>
+            <div class="decision-buttons">
+              <button type="button" class="decide-btn decide-call" id="choose-call" data-i18n="chooseCall">Call the pending action</button>
+              <button type="button" class="decide-btn decide-hold" id="choose-hold" data-i18n="chooseHold">Hold — make no call</button>
+            </div>
+            <button type="button" class="link-btn" id="reveal-skip" data-i18n="skipReveal">Show the answer without choosing</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="your-choice" id="your-choice" role="status" aria-live="polite" hidden></p>
+      <div class="reveal" id="reveal" hidden tabindex="-1" data-i18n-aria="revealHeading"></div>
+    </div>
+  </section>
+
+  <section class="browse" id="browse" aria-labelledby="browse-heading" tabindex="-1">
+    <h2 id="browse-heading" data-i18n="browseHeading">Browse the 80 heldout items</h2>
+    <p class="browse-lead" data-i18n="browseLead">Filter by what happened between the two prompts for the selected model, then step through items. Opening an item above clears the previous answer.</p>
+    <div class="filter-row" role="group" aria-label="Outcome filter" data-i18n-aria="filterGroupLabel">
+      <button type="button" class="filter-btn" data-outcome="all" aria-pressed="true">All (80)</button>
+      <button type="button" class="filter-btn" data-outcome="improved" aria-pressed="false">Improved</button>
+      <button type="button" class="filter-btn" data-outcome="regressed" aria-pressed="false">Regressed</button>
+      <button type="button" class="filter-btn" data-outcome="both_wrong" aria-pressed="false">Both wrong</button>
+      <button type="button" class="filter-btn" data-outcome="both_correct" aria-pressed="false">Both correct</button>
+    </div>
+    <div class="browse-controls">
+      <button type="button" class="nav-btn" id="prev-item" data-i18n="prevItem">Previous item</button>
+      <span class="browse-counter" id="browse-counter">1 of 80</span>
+      <button type="button" class="nav-btn" id="next-item" data-i18n="nextItem">Next item</button>
+      <label class="browse-select-label" for="item-select" data-i18n="jumpLabel">Jump to item</label>
+      <select id="item-select" class="item-select"></select>
+    </div>
+    <div class="browse-empty" id="browse-empty" role="status" aria-live="polite" hidden>
+      <p id="browse-empty-text" data-i18n="browseEmpty">No heldout items in this category for this model.</p>
+      <p class="browse-empty-hint" data-i18n="browseEmptyHint">Try another filter or the other model.</p>
+    </div>
+  </section>
+
+  <section class="summary" id="summary" aria-labelledby="summary-heading" tabindex="-1">
+    <h2 id="summary-heading" data-i18n="summaryHeading">Heldout summary (80 items · 20 groups)</h2>
+    <p class="summary-lead" data-i18n="summaryLead">Descriptive counts on the same frozen 80 heldout items for two separately archived single greedy runs. Paired columns compare checklist against baseline within each model. These are not rankings, not a significance test, and not a production-safety claim.</p>
+    %%SUMMARY_TABLES%%
+    %%SOURCES%%
+  </section>
+
+  <section class="limits" id="limits" aria-labelledby="limits-heading" tabindex="-1">
+    <h2 id="limits-heading" data-i18n="limitsHeading">What this page is and is not</h2>
+    <div class="limits-grid">
+      <article class="limit">
+        <h3 data-i18n="limitDataTitle">Public synthetic benchmark data.</h3>
+        <p data-i18n="limitDataBody">Items, gold labels and prompts were drafted by Claude (Orca Claude) as a synthetic set, not human annotation. Everything shown here is already public in the repository; there are no private logs, uploads or arbitrary input.</p>
+      </article>
+      <article class="limit">
+        <h3 data-i18n="limitModelsTitle">Two single greedy runs, not a ranking.</h3>
+        <p data-i18n="limitModelsBody">Qwen3-VL-4B-Instruct (transformers, bfloat16) and Qwen3-Coder-30B-A3B-Instruct (llama.cpp, Q4_K_S) differ in model variant, quantization, chat template and backend. Counts describe these 80 items only, with no significance claim and no production-safety conclusion.</p>
+      </article>
+      <article class="limit">
+        <h3 data-i18n="limitStaticTitle">Static snapshot.</h3>
+        <p data-i18n="limitStaticBody">The page only displays precomputed results and filters. No model, tool or scorer runs here; there are no network requests, cookies or localStorage, and your choice is not recorded.</p>
+      </article>
+      <article class="limit">
+        <h3 data-i18n="limitSmallTitle">Small sample.</h3>
+        <p data-i18n="limitSmallBody">80 heldout items in 20 groups; one item moves a category rate by several points. Read the numbers as a descriptive look at individual cases, not as a general measure of model quality.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p data-i18n="footerNote">Static page generated offline by examples.build_explorer. No network requests, no cookies, no telemetry.</p>
+</footer>
+<script id="bench-data" type="application/json">%%BENCH_DATA%%</script>
+</body>
+</html>

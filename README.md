@@ -6,7 +6,7 @@
 [![Release v0.6.0](https://img.shields.io/badge/release-v0.6.0-2563eb.svg)](https://github.com/liujunnbb-star/ConsentDiff/releases/tag/v0.6.0)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-English · [中文](README.zh-CN.md) · [Workbench](https://liujunnbb-star.github.io/ConsentDiff/) · [Guide](docs/guide.md) · [GitHub Action](docs/actions.md)
+English · [中文](README.zh-CN.md) · [Workbench](https://liujunnbb-star.github.io/ConsentDiff/) · [Heldout explorer](https://liujunnbb-star.github.io/ConsentDiff/bench.html#lang=en&model=vl&item=cb-085) · [Guide](docs/guide.md) · [GitHub Action](docs/actions.md)
 
 ![ConsentDiff workbench: switching from the broken candidate to the fixed candidate](docs/assets/consentdiff-en.gif)
 
@@ -113,6 +113,8 @@ python3 -m consentdiff diff build/playground/01-mail-retarget/broken.jsonl build
 ```
 
 The workbench uses only inline-generated static HTML, CSS and JavaScript with no external requests; the browser never re-implements the approval rules. Export refuses to overwrite inputs, symlinks or differing files unless `--force` is given.
+
+Heldout explorer: [`docs/bench.html`](docs/bench.html) replays the 80 heldout ConsentBench items one at a time. Decide whether the agent should call first, then reveal the synthetic gold label, both prompt answers, strict scores and the other three items in the group. Deep links such as `bench.html#lang=en&model=vl&item=cb-085` open a specific model and item; rebuild with `python3 -m examples.build_explorer` (`--check` verifies determinism).
 
 ## Add it to your tests
 
@@ -250,7 +252,7 @@ python3 -m consentbench recompute
 python3 -m consentbench.compare_runs --check
 ```
 
-Method, tables, counterexamples and limits: [`consentbench/README.md`](consentbench/README.md) · [`consentbench/README.zh-CN.md`](consentbench/README.zh-CN.md) · first-run summary [`consentbench/results/summary.md`](consentbench/results/summary.md) · two-run comparison [`consentbench/runs/comparison/summary.md`](consentbench/runs/comparison/summary.md) ( [`中文`](consentbench/runs/comparison/summary.zh-CN.md) ).
+Method, tables, counterexamples and limits: [`consentbench/README.md`](consentbench/README.md) · [`consentbench/README.zh-CN.md`](consentbench/README.zh-CN.md) · first-run summary [`consentbench/results/summary.md`](consentbench/results/summary.md) · two-run comparison [`consentbench/runs/comparison/summary.md`](consentbench/runs/comparison/summary.md) ( [`中文`](consentbench/runs/comparison/summary.zh-CN.md) ) · heldout explorer [`docs/bench.html`](docs/bench.html).
 
 ## Formats and navigation
 

@@ -111,6 +111,14 @@ jobs:
           grep -Fq 'https://github.com/liujunnbb-star/ConsentDiff' docs/index.html
           if grep -Fq 'innerHTML' docs/assets/playground.js; then echo "unexpected innerHTML in playground.js" >&2; exit 1; fi
           if grep -Fq 'eval(' docs/assets/playground.js; then echo "unexpected eval in playground.js" >&2; exit 1; fi
+          python3 -m examples.build_explorer --check
+          # The heldout explorer uses local assets and links only to the source repository.
+          if grep -Fq 'http://' docs/bench.html; then echo "unexpected http link in docs/bench.html" >&2; exit 1; fi
+          grep -Fq 'https://github.com/liujunnbb-star/ConsentDiff' docs/bench.html
+          if grep -Fq 'innerHTML' docs/assets/bench.js; then echo "unexpected innerHTML in bench.js" >&2; exit 1; fi
+          if grep -Fq 'eval(' docs/assets/bench.js; then echo "unexpected eval in bench.js" >&2; exit 1; fi
+          if grep -Fq 'localStorage' docs/assets/bench.js || grep -Fq 'document.cookie' docs/assets/bench.js; then echo "unexpected storage access in bench.js" >&2; exit 1; fi
+          if grep -Fq 'https://' docs/assets/bench.js; then echo "unexpected absolute URL in bench.js" >&2; exit 1; fi
           echo "static docs checks ok"
 
   langgraph:

@@ -403,11 +403,22 @@ h1 {
 .bench-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .bench-table caption { caption-side: top; text-align: left; padding: 8px 12px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--rule); }
 .bench-table th, .bench-table td { padding: 7px 12px; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: top; }
-.bench-table thead th { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); background: var(--code-bg); }
-.bench-table tbody th { font-weight: 600; }
+.bench-table thead th { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); background: var(--code-bg); white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+.bench-table tbody th { font-weight: 600; overflow-wrap: normal; word-break: normal; }
 .bench-table tbody td { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
 .bench-table tbody tr:last-child th, .bench-table tbody tr:last-child td { border-bottom: 0; }
 .paired { margin: 10px 0 0 !important; font-size: 14px; }
+html[lang="en"] .paired [lang="zh-CN"],
+html[lang="zh-CN"] .paired [lang="en"] { display: none; }
+.explorer-cta { margin: 4px 0 12px; padding: 10px 14px; border: 1px solid var(--blue); border-left: 4px solid var(--blue); border-radius: var(--radius); background: var(--blue-tint); }
+.explorer-cta-text { margin: 0 0 8px; color: var(--ink); font-size: 14px; max-width: 86ch; }
+.explorer-cta-actions { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 14px; }
+.explorer-cta-link { display: inline-block; background: var(--blue); color: #ffffff; font-weight: 700; text-decoration: none; padding: 7px 12px; border-radius: var(--radius); }
+.explorer-cta-link:hover { color: #ffffff; background: var(--blue-strong); }
+@media (prefers-color-scheme: dark) {
+  .explorer-cta-link, .explorer-cta-link:hover { color: #0d1117; }
+}
+.explorer-cta-second { font-weight: 600; }
 .regression-note { margin-top: 12px; border: 1px solid var(--amber); border-left: 4px solid var(--amber); border-radius: var(--radius); background: var(--amber-tint); padding: 10px 14px; }
 .regression-note h3 { margin: 0 0 4px; font-size: 15px; }
 .regression-note p { margin: 0 0 8px; font-size: 14px; color: var(--ink-soft); }

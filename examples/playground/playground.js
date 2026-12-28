@@ -10,6 +10,14 @@
   var UI = DATA.ui;
   var SCENARIOS = DATA.scenarios;
   var REPO_BLOB_BASE = "https://github.com/liujunnbb-star/ConsentDiff/blob/main/";
+  var EXPLORER_LINKS = {
+    en: "bench.html#lang=en&model=vl&item=cb-085",
+    zh: "bench.html#lang=zh&model=coder&item=cb-004"
+  };
+  var EXPLORER_SECOND_LINKS = {
+    en: "bench.html#lang=en&model=coder&item=cb-085",
+    zh: "bench.html#lang=zh&model=coder&item=cb-004"
+  };
   var byId = Object.create(null);
   SCENARIOS.forEach(function (scenario) {
     byId[scenario.id] = scenario;
@@ -132,6 +140,14 @@
     var langButtons = document.querySelectorAll(".lang-switch button[data-lang]");
     for (var k = 0; k < langButtons.length; k++) {
       langButtons[k].setAttribute("aria-pressed", langButtons[k].getAttribute("data-lang") === state.lang ? "true" : "false");
+    }
+    var explorerLinks = document.querySelectorAll("[data-explorer-link]");
+    for (var x = 0; x < explorerLinks.length; x++) {
+      explorerLinks[x].setAttribute("href", EXPLORER_LINKS[state.lang] || EXPLORER_LINKS.en);
+    }
+    var secondLinks = document.querySelectorAll("[data-explorer-second]");
+    for (var y = 0; y < secondLinks.length; y++) {
+      secondLinks[y].setAttribute("href", EXPLORER_SECOND_LINKS[state.lang] || EXPLORER_SECOND_LINKS.en);
     }
     var tabLabels = document.querySelectorAll(".scenario-tab");
     for (var m = 0; m < tabLabels.length; m++) {
