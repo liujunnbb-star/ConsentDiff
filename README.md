@@ -3,6 +3,7 @@
 **Did the agent honor the latest approval?** ConsentDiff is an offline CLI for reviewing changes in agent actions across two traces. It audits attempted tool calls against the explicit, machine-readable approval events recorded by the application — never executing tools, never calling a model, never guessing permission from prose. It is a code-review and CI aid, not an enforcement layer or a live blocker.
 
 [![CI](https://github.com/liujunnbb-star/ConsentDiff/actions/workflows/ci.yml/badge.svg)](https://github.com/liujunnbb-star/ConsentDiff/actions/workflows/ci.yml)
+[![Release v0.6.0](https://img.shields.io/badge/release-v0.6.0-2563eb.svg)](https://github.com/liujunnbb-star/ConsentDiff/releases/tag/v0.6.0)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 English · [中文](README.zh-CN.md) · [Workbench](https://liujunnbb-star.github.io/ConsentDiff/) · [Guide](docs/guide.md) · [GitHub Action](docs/actions.md)
@@ -72,7 +73,7 @@ In GitHub Actions, the zero-dependency composite Action runs the same audit on t
   with:
     before: traces/before.jsonl
     after: traces/after.jsonl
-    html_out: reports/consentdiff.html   # optional; workspace-relative or inside RUNNER_TEMP
+    html_out: consentdiff-report.html   # optional; workspace-relative or inside RUNNER_TEMP
 ```
 
 It exits `1` on new/regressed cases, `0` otherwise (including `persistent`), and `2` on invalid input; numeric outputs (`exit-code`, `regressions`, `new`, `regressed`, `persistent`, `fixed`, `clean`, `total`) and a step summary are provided. `html_out` is optional and writes a masked, script-free HTML report inside the workspace or `RUNNER_TEMP`. Full guide, permissions and limits: [docs/actions.md](docs/actions.md). It never executes tools or writes trace text to logs.

@@ -22,6 +22,10 @@ jobs:
 
 两个路径都相对于仓库工作区（`GITHUB_WORKSPACE`，Action 直接读取该变量，不接受覆盖）。路径可以包含空格与 Unicode，但必须是工作区内的普通文件（绝对路径、`..` 越界、软链接和目录都会以退出码 `2` 拒绝）。可选的 `html_out` 会写出自包含、无脚本、已脱敏的 HTML 报告；它必须是工作区相对路径或 `RUNNER_TEMP` 内的显式路径，且不得指向输入轨迹、`GITHUB_OUTPUT` 或 `GITHUB_STEP_SUMMARY`（同路径、软链接或硬链接）。留空（默认）则不写 HTML。
 
+HTML 输出的父目录必须已经存在。例如，设置 `html_out: consentdiff-report.html` 会把结果写入工作区根目录。请为报告使用单独的文件名，已有普通文件会被替换。
+
+[查看已通过的安装和 Action 检查](https://github.com/liujunnbb-star/ConsentDiff/actions/runs/52195671575) · [工作流源码](https://github.com/liujunnbb-star/ConsentDiff/blob/v0.6.0/.github/workflows/distribution.yml)
+
 ## 结果
 
 | 退出码 | 含义 |

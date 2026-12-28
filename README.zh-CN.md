@@ -3,9 +3,10 @@
 **Agent 遵守最新确认了吗？** ConsentDiff 是一个离线命令行工具，用来对比两份 Agent 动作轨迹，依据应用自己记录的结构化确认事件，审计工具调用尝试是否偏离了用户最后一次一次性授权。它不执行工具、不调用模型、不联网、不从自然语言猜授权；它是代码评审与 CI 的辅助工具，不是线上拦截器或强制执行层。
 
 [![CI](https://github.com/liujunnbb-star/ConsentDiff/actions/workflows/ci.yml/badge.svg)](https://github.com/liujunnbb-star/ConsentDiff/actions/workflows/ci.yml)
+[![Release v0.6.0](https://img.shields.io/badge/release-v0.6.0-2563eb.svg)](https://github.com/liujunnbb-star/ConsentDiff/releases/tag/v0.6.0)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[English](README.md) · 中文 · [工作台](https://liujunnbb-star.github.io/ConsentDiff/) · [中文指南](docs/guide.zh-CN.md) · [GitHub Action](docs/actions.zh-CN.md)
+[English](README.md) · 中文 · [工作台](https://liujunnbb-star.github.io/ConsentDiff/#lang=zh&case=01-mail-retarget&view=broken) · [中文指南](docs/guide.zh-CN.md) · [GitHub Action](docs/actions.zh-CN.md)
 
 ![ConsentDiff 工作台：从故障候选版切换到修复候选版](docs/assets/consentdiff-zh.gif)
 
@@ -72,7 +73,7 @@ Privacy: only event positions, tools, argument key paths, and violation types ar
   with:
     before: traces/before.jsonl
     after: traces/after.jsonl
-    html_out: reports/consentdiff.html   # 可选；工作区相对路径或 RUNNER_TEMP 内路径
+    html_out: consentdiff-report.html   # 可选；工作区相对路径或 RUNNER_TEMP 内路径
 ```
 
 出现 `new` 或 `regressed` 时退出 `1`，否则退出 `0`（含 `persistent`），输入非法退出 `2`；提供数值输出（`exit-code`、`regressions`、`new`、`regressed`、`persistent`、`fixed`、`clean`、`total`）与步骤摘要。`html_out` 为可选，会在工作区内或 `RUNNER_TEMP` 中写出脱敏、无脚本的 HTML 报告。完整示例、权限与边界见 [docs/actions.zh-CN.md](docs/actions.zh-CN.md)。它不执行工具，也不会把轨迹文本写入日志。

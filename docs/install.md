@@ -2,6 +2,19 @@
 
 ConsentDiff is an offline, dependency-free CLI for auditing agent action traces against explicit one-shot approvals, plus the `consentbench` synthetic benchmark. It needs Python 3.8 or newer; the core has no runtime dependencies (the optional `langgraph` extra is only for the LangGraph demo).
 
+## Install offline
+
+Download the [Python wheel](https://github.com/liujunnbb-star/ConsentDiff/releases/download/v0.6.0/consentdiff-0.6.0-py3-none-any.whl) and [SHA256SUMS](https://github.com/liujunnbb-star/ConsentDiff/releases/download/v0.6.0/SHA256SUMS) while online. Verify the checksum, copy the wheel into the current directory on the target machine and run these commands in an activated virtual environment.
+
+```sh
+python3 -m pip install --no-index --no-deps ./consentdiff-0.6.0-py3-none-any.whl
+consentdiff demo
+consentbench recompute
+python3 -m consentbench.compare_runs --check
+```
+
+## Install from source
+
 Install from the release source archive (replace the tag when a newer release exists):
 
 ```sh

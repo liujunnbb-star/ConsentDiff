@@ -22,6 +22,10 @@ jobs:
 
 Both paths are relative to the repository workspace (`GITHUB_WORKSPACE`, which the Action reads directly; no override is accepted). Paths may contain spaces and Unicode; they must resolve to regular files inside the workspace (absolute paths, `..` escapes, symlinks and directories are rejected with exit code `2`). The optional `html_out` writes a self-contained, script-free, masked HTML report; it must be a workspace-relative path or an explicit path inside `RUNNER_TEMP`, and must not refer to an input trace, `GITHUB_OUTPUT` or `GITHUB_STEP_SUMMARY` (same path, symlink or hardlink). Leave `html_out` empty (the default) to write no HTML.
 
+The parent directory for HTML output must already exist. For example, `html_out: consentdiff-report.html` writes to the workspace root. Choose a dedicated filename because a regular file at the destination will be replaced.
+
+[See the passing packaging and Action checks](https://github.com/liujunnbb-star/ConsentDiff/actions/runs/52195671575) · [Workflow source](https://github.com/liujunnbb-star/ConsentDiff/blob/v0.6.0/.github/workflows/distribution.yml)
+
 ## Outcomes
 
 | Exit code | Meaning |
