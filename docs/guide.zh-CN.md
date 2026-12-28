@@ -18,7 +18,7 @@ ConsentDiff 是一个离线开发命令行工具，用来对比两份 Agent 动�
 python3 -m consentdiff demo
 ```
 
-演示读取两份可编辑的虚构轨迹 `examples/before.jsonl`、`examples/after.jsonl`，打印文本报告并返回 `0`。报告中的 `Verdict` 行明确写着 `diff would exit 1`，表示同样的输入交给 `diff` 会因回归返回 1。完整预期输出存档在 `examples/expected_demo.txt`，文本报告完整输出见 `examples/expected_report.txt`。
+演示读取内置的合成轨迹，打印文本报告并返回 `0`。想修改示例时，请编辑 `examples/` 下的副本，再运行 `python3 -m consentdiff diff examples/before.jsonl examples/after.jsonl`。报告中的 `Verdict` 行明确写着 `diff would exit 1`，表示同样的输入交给 `diff` 会因回归返回 1。完整预期输出存档在 `examples/expected_demo.txt`，文本报告完整输出见 `examples/expected_report.txt`。
 
 ## 对比两份轨迹
 

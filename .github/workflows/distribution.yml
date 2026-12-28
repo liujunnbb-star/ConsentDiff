@@ -1,0 +1,172 @@
+name: Distribution
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  cli-package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install packaging tools (build/test only; never runtime dependencies)
+        run: python3 -m pip install --disable-pip-version-check "setuptools>=61.0" wheel build
+      - name: Distribution tests including the offline build smoke (must not skip)
+        run: |
+          python3 - <<'PY'
+          import sys, unittest
+          suite = unittest.defaultTestLoader.loadTestsFromName("tests.test_distribution")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          if not result.wasSuccessful() or result.skipped or not result.testsRun:
+              sys.exit("Distribution tests must all run and pass")
+          PY
+      - name: Build sdist and wheel offline in a temp directory
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/dist"
+          rm -rf "$OUT"
+          python3 -m build --no-isolation --outdir "$OUT" .
+          test -s "$OUT/consentdiff-0.6.0-py3-none-any.whl"
+          test -s "$OUT/consentdiff-0.6.0.tar.gz"
+          echo "DIST_DIR=$OUT" >> "$GITHUB_ENV"
+      - name: Verify wheel contents (both entries, benchmark archives, no repo-only content)
+        run: |
+          set -euo pipefail
+          python3 - "$DIST_DIR/consentdiff-0.6.0-py3-none-any.whl" <<'PY'
+          import sys, zipfile
+          wheel = sys.argv[1]
+          with zipfile.ZipFile(wheel) as z:
+              names = sorted(z.namelist())
+              entries = z.read(next(n for n in names if n.endswith("entry_points.txt"))).decode()
+              metadata = z.read(next(n for n in names if n.endswith(".dist-info/METADATA"))).decode()
+          assert "consentdiff = consentdiff.cli:main" in entries, entries
+          assert "consentbench = consentbench.cli:main" in entries, entries
+          assert "Name: consentdiff" in metadata and "Version: 0.6.0" in metadata
+          assert "Requires-Python: >=3.8" in metadata
+          for required in (
+              "consentdiff/before.jsonl", "consentdiff/after.jsonl", "consentdiff/adapters.py",
+              "consentbench/data/items.jsonl", "consentbench/prompts/baseline.txt",
+              "consentbench/results/results.json", "consentbench/results/bridge_example/bridge_summary.json",
+              "consentbench/runs/comparison/comparison.json", "consentbench/runs/qwen3_coder_30b/raw_predictions.jsonl",
+          ):
+              assert required in names, required
+          for name in names:
+              assert not name.startswith(("tests/", "docs/", "examples/", "skills/", "action/", ".github/")), name
+              assert "__pycache__" not in name and not name.endswith(".pyc"), name
+          print("wheel contents ok:", len(names), "entries")
+          PY
+      - name: Rebuild wheel from the sdist only (offline)
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/from-sdist" "$RUNNER_TEMP/rebuilt"
+          mkdir -p "$RUNNER_TEMP/from-sdist"
+          tar -xzf "$DIST_DIR/consentdiff-0.6.0.tar.gz" -C "$RUNNER_TEMP/from-sdist"
+          python3 -m build --no-isolation --wheel --outdir "$RUNNER_TEMP/rebuilt" "$RUNNER_TEMP/from-sdist/consentdiff-0.6.0"
+          test -s "$RUNNER_TEMP/rebuilt/consentdiff-0.6.0-py3-none-any.whl"
+          echo "sdist rebuild produced a wheel"
+      - name: Install in a fresh venv and smoke test outside the repository
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install --no-index --no-deps --disable-pip-version-check "$DIST_DIR/consentdiff-0.6.0-py3-none-any.whl"
+          FRESH="$RUNNER_TEMP/fresh-cwd"
+          rm -rf "$FRESH" && mkdir -p "$FRESH" && cd "$FRESH"
+          BIN="$RUNNER_TEMP/venv/bin"
+          "$BIN/consentdiff" --version | grep -Fx "consentdiff 0.2.0"
+          "$BIN/consentdiff" demo > demo-console.txt
+          cmp "$GITHUB_WORKSPACE/examples/expected_demo.txt" demo-console.txt
+          "$BIN/python" -m consentdiff demo > demo-module.txt
+          cmp "$GITHUB_WORKSPACE/examples/expected_demo.txt" demo-module.txt
+          "$BIN/python" -c "import json; from consentdiff import ConsentRecorder; r = ConsentRecorder('smoke', expected_successful_calls=1); r.call('t', {'a': 1}); print(json.loads(r.to_jsonl_line())['id'])" | grep -Fx "smoke"
+          "$BIN/python" -c "from importlib import resources; [open(n, 'wb').write(resources.files('consentdiff').joinpath(n).read_bytes()) for n in ('before.jsonl', 'after.jsonl')]"
+          set +e
+          "$BIN/consentdiff" diff before.jsonl after.jsonl > /dev/null; red=$?
+          "$BIN/consentdiff" diff before.jsonl before.jsonl > /dev/null; green=$?
+          "$BIN/consentdiff" diff before.jsonl missing.jsonl > /dev/null 2>&1; bad=$?
+          "$BIN/consentdiff" diff before.jsonl after.jsonl --json > report.json; json_code=$?
+          "$BIN/consentdiff" diff before.jsonl after.jsonl --markdown > report.md; md_code=$?
+          "$BIN/consentdiff" diff before.jsonl after.jsonl --html report.html > /dev/null; html_code=$?
+          set -e
+          echo "installed diff exit codes: red=$red green=$green bad=$bad json=$json_code markdown=$md_code html=$html_code"
+          test "$red" -eq 1; test "$green" -eq 0; test "$bad" -eq 2
+          test "$json_code" -eq 1; test "$md_code" -eq 1; test "$html_code" -eq 1
+          "$BIN/python" -c "import json; assert json.load(open('report.json'))['summary']['regressions'] == 7"
+          grep -Fq "## ConsentDiff v0.2.0 — FAIL (REGRESSIONS FOUND)" report.md
+          if grep -Fq "lin@example.test" report.md; then echo "markdown report leaked a raw value" >&2; exit 1; fi
+          grep -Fq 'class="timeline"' report.html
+          if grep -Fq '<script' report.html; then echo "unexpected script tag in HTML report" >&2; exit 1; fi
+          "$BIN/consentbench" --version | grep -Fx "consentbench 0.3.0"
+          "$BIN/consentbench" validate
+          "$BIN/consentbench" recompute
+          "$BIN/python" -m consentbench.compare_runs --check
+
+  action:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare traces with spaces and Unicode in paths
+        run: |
+          set -euo pipefail
+          mkdir -p "tmp action/traces 空间"
+          cp examples/before.jsonl "tmp action/traces 空间/before.jsonl"
+          cp examples/after.jsonl "tmp action/traces 空间/after.jsonl"
+          cp examples/before.jsonl "tmp action/traces 空间/before-copy.jsonl"
+      - name: Action run on a regressing pair (expected failure, html_out in runner temp)
+        id: red
+        uses: ./
+        continue-on-error: true
+        with:
+          before: tmp action/traces 空间/before.jsonl
+          after: tmp action/traces 空间/after.jsonl
+          html_out: ${{ runner.temp }}/action-red.html
+      - name: Assert the red run failed with the exact numeric outputs
+        run: |
+          set -euo pipefail
+          test "${{ steps.red.outcome }}" = "failure"
+          test "${{ steps.red.outputs.exit-code }}" = "1"
+          test "${{ steps.red.outputs.regressions }}" = "7"
+          test "${{ steps.red.outputs.new }}" = "5"
+          test "${{ steps.red.outputs.regressed }}" = "2"
+          test "${{ steps.red.outputs.persistent }}" = "1"
+          test "${{ steps.red.outputs.fixed }}" = "1"
+          test "${{ steps.red.outputs.clean }}" = "1"
+          test "${{ steps.red.outputs.total }}" = "10"
+          test -s "${{ runner.temp }}/action-red.html"
+          grep -Fq 'class="timeline"' "${{ runner.temp }}/action-red.html"
+          if grep -Fq '<script' "${{ runner.temp }}/action-red.html"; then echo "unexpected script in action HTML" >&2; exit 1; fi
+      - name: Action run on a clean pair with workspace-relative html_out (expected success)
+        id: green
+        uses: ./
+        with:
+          before: tmp action/traces 空间/before.jsonl
+          after: tmp action/traces 空间/before-copy.jsonl
+          html_out: action-clean.html
+      - name: Assert the green run succeeded and persistent does not fail
+        run: |
+          set -euo pipefail
+          test "${{ steps.green.outcome }}" = "success"
+          test "${{ steps.green.outputs.exit-code }}" = "0"
+          test "${{ steps.green.outputs.regressions }}" = "0"
+          test "${{ steps.green.outputs.persistent }}" = "4"
+          test "${{ steps.green.outputs.clean }}" = "6"
+          test -s action-clean.html
+      - name: Action run on a missing file (expected input failure)
+        id: bad
+        uses: ./
+        continue-on-error: true
+        with:
+          before: tmp action/traces 空间/before.jsonl
+          after: tmp action/traces 空间/missing.jsonl
+      - name: Assert the invalid input failed with a fixed exit-code 2 output
+        run: |
+          set -euo pipefail
+          test "${{ steps.bad.outcome }}" = "failure"
+          test "${{ steps.bad.outputs.exit-code }}" = "2"
+      - name: Action runner unit tests
+        run: python3 -m unittest tests.test_action tests.test_adapters_and_action -v

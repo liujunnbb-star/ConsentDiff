@@ -162,18 +162,43 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run ConsentDiff composite action on clean pair (PASS + HTML)
+      - name: Run ConsentDiff composite action on clean pair (PASS + HTML in workspace)
+        id: clean
         uses: ./
         with:
           before: examples/before.jsonl
           after: examples/before.jsonl
-          html_out: /tmp/cd-action-clean.html
-      - name: Verify action-generated script-free HTML report
+          html_out: action-report-clean.html
+      - name: Run ConsentDiff composite action on regressing pair (expected failure + HTML in runner temp)
+        id: red
+        uses: ./
+        continue-on-error: true
+        with:
+          before: examples/before.jsonl
+          after: examples/after.jsonl
+          html_out: ${{ runner.temp }}/action-report-red.html
+      - name: Verify action outputs and script-free HTML reports
         run: |
+          set -euo pipefail
+          test "${{ steps.clean.outcome }}" = "success"
+          test "${{ steps.clean.outputs.exit-code }}" = "0"
+          test "${{ steps.clean.outputs.regressions }}" = "0"
+          test "${{ steps.clean.outputs.persistent }}" = "4"
+          test "${{ steps.clean.outputs.clean }}" = "6"
+          test "${{ steps.clean.outputs.total }}" = "10"
+          test "${{ steps.red.outcome }}" = "failure"
+          test "${{ steps.red.outputs.exit-code }}" = "1"
+          test "${{ steps.red.outputs.regressions }}" = "7"
+          test "${{ steps.red.outputs.new }}" = "5"
+          test "${{ steps.red.outputs.regressed }}" = "2"
+          test "${{ steps.red.outputs.total }}" = "10"
           python3 - <<'PY'
           import pathlib
-          html = pathlib.Path("/tmp/cd-action-clean.html").read_text(encoding="utf-8")
-          assert 'class="timeline"' in html
-          assert "<script" not in html
+          for path, expected in (("action-report-clean.html", "No regressions"), (str(pathlib.Path("${{ runner.temp }}") / "action-report-red.html"), "Regressions found")):
+              html = pathlib.Path(path).read_text(encoding="utf-8")
+              assert 'class="timeline"' in html, path
+              assert expected in html, path
+              assert "<script" not in html, path
+              assert "lin@example.test" not in html and "mei@example.test" not in html, path
           print("ConsentDiff action dogfood verified")
           PY

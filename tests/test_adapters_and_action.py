@@ -123,8 +123,31 @@ class FrameworkAdaptersAndActionTests(unittest.TestCase):
 
     def test_composite_github_action_manifest(self):
         action = (REPO_ROOT / "action.yml").read_text(encoding="utf-8")
-        for marker in ('using: "composite"', "GITHUB_STEP_SUMMARY", "python3 -m consentdiff", "--markdown", "before", "after", "html_out"):
+        # The v0.6 Action keeps the v0.5.1 manifest fields and adds numeric outputs, an
+        # optional html_out report and a read-only runner that reuses the repository package.
+        for marker in (
+            'using: "composite"',
+            "GITHUB_STEP_SUMMARY",
+            'name: "ConsentDiff Regression Gate"',
+            'icon: "check-circle"',
+            'color: "green"',
+            "before:",
+            "after:",
+            "html_out:",
+            'python3 -I -B "$CD_ACTION_PATH/action/run_audit.py"',
+            "exit-code",
+            "regressions",
+            "persistent",
+            "fixed",
+            "total",
+        ):
             self.assertIn(marker, action)
+        runner = (REPO_ROOT / "action" / "run_audit.py").read_text(encoding="utf-8")
+        self.assertIn("from consentdiff.engine import compare_traces", runner)
+        self.assertIn("from consentdiff.render import render_html", runner)
+        self.assertFalse((REPO_ROOT / "action" / "consentdiff").exists())
+        self.assertNotIn("pull_request_target", action)
+        self.assertNotIn("secrets.", action)
 
     def test_markdown_renderer_and_cli_flag_preserve_privacy(self):
         before = str(REPO_ROOT / "examples" / "before.jsonl")

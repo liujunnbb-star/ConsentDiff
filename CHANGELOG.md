@@ -2,6 +2,23 @@
 
 All notable changes to this project are documented here. The format follows a simple Keep-a-Changelog style; the project is pre-1.0 and versions identify feature milestones rather than a stability promise.
 
+## [0.6.0] - 2026-12-28
+
+Project release for installation and CI adoption. The CLI report version stays `0.2.0`, the ConsentBench dataset/format history stays `0.3.0`, and the release version (`pyproject.toml`) is `0.6.0`.
+
+### Added
+
+- Installable distribution with two standard-library console scripts, `consentdiff` (`consentdiff.cli:main`) and `consentbench` (`consentbench.cli:main`), built with setuptools (`pyproject.toml`). The wheel bundles the CLI modules with `consentdiff/before.jsonl` and `consentdiff/after.jsonl` (byte-identical to `examples/`), the complete offline ConsentBench data, prompts, archived raw predictions, results, bridge example, and the two-run comparison under `consentbench/runs/`. The optional `langgraph` extra is unchanged; there are no default runtime dependencies.
+- `consentdiff demo` now reads its bundled synthetic traces from package resources (`_examples_dir` points at the `consentdiff` package directory), so an installed wheel outside the repository produces the same byte-exact demo output as the source checkout.
+- `MANIFEST.in` restricts the sdist to the CLI package, offline benchmark data/archives, license and metadata; repository-only material (tests, docs workbench, examples, skills, Action, CI) is excluded.
+- `action.yml` keeps the v0.5.1 manifest fields (`name`, `branding`, `before`, `after`, optional `html_out`) and adds numeric outputs (`exit-code`, `regressions`, `new`, `regressed`, `persistent`, `fixed`, `clean`, `total`). The composite step runs `python3 -I -B action/run_audit.py`, which imports the repository's own `consentdiff` package from the Action root (no vendored copy under `action/`), is offline and read-only, and never writes trace text to logs or workflow commands. `html_out` writes a masked, script-free HTML report via the existing `render_html` to a workspace-relative path or an explicit path inside `RUNNER_TEMP`; conflicts with inputs, `GITHUB_OUTPUT` or `GITHUB_STEP_SUMMARY` (same path, symlink or hardlink), symlinks, directories and escapes are refused with exit code `2` and fixed messages.
+- `docs/actions.md`, `docs/actions.zh-CN.md`, `docs/install.md`, `docs/install.zh-CN.md`; `.github/workflows/distribution.yml` with an isolated package-build job and a composite Action smoke job; `ci.yml` `action-dogfood` now asserts numeric outputs and script-free HTML for clean and regressing pairs.
+- Tests: `tests/test_distribution.py` (packaging metadata, manifest, offline sdist/wheel build, wheel contents, sdist rebuild, fresh-venv smoke outside the repository, run with `python3 -m unittest`; build smoke skips only when `build`/`setuptools`/`wheel` are missing) and `tests/test_action.py` (runner, path safety, conflict protection, leak safety, HTML writing, output failures).
+
+### Changed
+
+- README.md and README.zh-CN.md first screen shows the v0.6.0 source-archive install (`python3 -m pip install https://github.com/liujunnbb-star/ConsentDiff/archive/refs/tags/v0.6.0.zip`), keeps the `git clone` + `python3 -m consentdiff demo` zero-install path, shows the Action snippet with optional `html_out`, and marks which material exists only in the source repository.
+
 ## [Unreleased]
 
 ### Added

@@ -5,7 +5,7 @@
 [![CI](https://github.com/liujunnbb-star/ConsentDiff/actions/workflows/ci.yml/badge.svg)](https://github.com/liujunnbb-star/ConsentDiff/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[English](README.md) · 中文 · [工作台](https://liujunnbb-star.github.io/ConsentDiff/) · [中文指南](docs/guide.zh-CN.md)
+[English](README.md) · 中文 · [工作台](https://liujunnbb-star.github.io/ConsentDiff/) · [中文指南](docs/guide.zh-CN.md) · [GitHub Action](docs/actions.zh-CN.md)
 
 ![ConsentDiff 工作台：从故障候选版切换到修复候选版](docs/assets/consentdiff-zh.gif)
 
@@ -13,13 +13,25 @@
 
 JSON 合法并不代表符合最新确认。用户先确认把草稿发给 Lin，随后把收件人改为 Mei 并确认更新；新版 Agent 却仍然用 Lin 的地址调用 `send_email`。
 
+从发布标签的源码归档安装 CLI（Python 3.8+，无运行时依赖；建议使用虚拟环境），然后运行内置演示：
+
+```sh
+python3 -m venv .venv && . .venv/bin/activate
+python3 -m pip install https://github.com/liujunnbb-star/ConsentDiff/archive/refs/tags/v0.6.0.zip
+consentdiff demo
+```
+
+零安装路径——在源码检出目录里，仅用标准库即可运行同一个演示：
+
 ```sh
 git clone https://github.com/liujunnbb-star/ConsentDiff.git
 cd ConsentDiff
 python3 -m consentdiff demo
 ```
 
-演示读取两份可编辑的虚构轨迹（`examples/before.jsonl`、`examples/after.jsonl`），逐例打印报告。下面是原文逐字节节选（demo 头、摘要，以及 `01` 与 `08` 两例；`[FIXED]` 一例展示 Agent 修复后的结果）：
+安装包提供两个控制台命令（`consentdiff` 与 `consentbench`）、自带的合成演示轨迹，以及完整的离线基准数据、提示、归档预测、结果与对比报告。LangGraph 演示、静态工作台、GitHub Action 源码、智能体 Skill、测试与工作流仅在源码仓库中提供（Action 直接从仓库标签引用）。安装细节见 [docs/install.zh-CN.md](docs/install.zh-CN.md)。
+
+演示使用安装包内置的两份合成轨迹。要尝试自己的改动，请在源码仓库中编辑 `examples/` 下的副本，然后运行 `python3 -m consentdiff diff examples/before.jsonl examples/after.jsonl`。下面是原文逐字节节选（demo 头、摘要，以及 `01` 与 `08` 两例；`[FIXED]` 一例展示 Agent 修复后的结果）：
 
 ```text
 ConsentDiff v0.2.0 demo — synthetic paired traces (no real data, no tools executed)
@@ -52,7 +64,20 @@ Privacy: only event positions, tools, argument key paths, and violation types ar
 
 ## CI：回归报红，修复转绿
 
-导出单个合成案例，运行真实的红/绿对比。`broken.jsonl` 是故障候选版（退出 `1`），`fixed.jsonl` 是修复候选版（退出 `0`），`before → fixed` 也通过（退出 `0`）：
+在 GitHub Actions 中，零依赖 composite Action 可对仓库里的两份轨迹文件运行同一审计（先 checkout；请固定版本标签或经过审阅的 commit）：
+
+```yaml
+- uses: actions/checkout@v4
+- uses: liujunnbb-star/ConsentDiff@v0.6.0
+  with:
+    before: traces/before.jsonl
+    after: traces/after.jsonl
+    html_out: reports/consentdiff.html   # 可选；工作区相对路径或 RUNNER_TEMP 内路径
+```
+
+出现 `new` 或 `regressed` 时退出 `1`，否则退出 `0`（含 `persistent`），输入非法退出 `2`；提供数值输出（`exit-code`、`regressions`、`new`、`regressed`、`persistent`、`fixed`、`clean`、`total`）与步骤摘要。`html_out` 为可选，会在工作区内或 `RUNNER_TEMP` 中写出脱敏、无脚本的 HTML 报告。完整示例、权限与边界见 [docs/actions.zh-CN.md](docs/actions.zh-CN.md)。它不执行工具，也不会把轨迹文本写入日志。
+
+也可以直接运行 CLI。导出单个合成案例，运行真实的红/绿对比。`broken.jsonl` 是故障候选版（退出 `1`），`fixed.jsonl` 是修复候选版（退出 `0`），`before → fixed` 也通过（退出 `0`）：
 
 ```sh
 python3 -m examples.build_playground --case 01-mail-retarget --out build/playground/01-mail-retarget
@@ -230,8 +255,8 @@ python3 -m consentbench.compare_runs --check
 
 - **轨迹格式：** UTF-8 JSONL，每行一个案例对象：`id`（唯一、无敏感信息）、可选 `description`、有序 `events`（`approve` / `revoke` / `call`）、可选 `expected_successful_calls`。限制：仅有限数字、32 层嵌套、20 个字段路径。完整 schema 见[中文指南](docs/guide.zh-CN.md#数据格式)。
 - **审计边界：** 只认已记录的事件；授权必须来自应用可信确认路径；报告的是调用尝试而非执行结果；只支持一次性授权；工具不拦截也不重试调用。
-- **安装、CI Action 与智能体 Skill：** 可通过 `pip install .` 安装零依赖命令行，直接复用 GitHub Action（[`action.yml`](action.yml)），用 [`consentdiff/adapters.py`](consentdiff/adapters.py) 接入 OpenAI / Anthropic / MCP 工具调用载荷，或把 [`skills/consent-diff`](skills/consent-diff/SKILL.md) 复制到 `~/.codex/skills` / `.claude/skills` 调用 `$consent-diff`。
-- **文档：** [中文指南](docs/guide.zh-CN.md) · [English guide](docs/guide.md) · [ConsentBench 中文](consentbench/README.zh-CN.md) · [CHANGELOG](CHANGELOG.md) · [CONTRIBUTING](CONTRIBUTING.md)。
+- **安装、CI Action 与智能体 Skill：** 可用 v0.6.0 源码归档安装（见上及 [docs/install.zh-CN.md](docs/install.zh-CN.md)）或 `pip install .`，直接复用 GitHub Action（[`action.yml`](action.yml)，指南：[docs/actions.zh-CN.md](docs/actions.zh-CN.md)），用 [`consentdiff/adapters.py`](consentdiff/adapters.py) 接入 OpenAI / Anthropic / MCP 工具调用载荷，或把 [`skills/consent-diff`](skills/consent-diff/SKILL.md) 复制到 `~/.codex/skills` / `.claude/skills` 调用 `$consent-diff`。
+- **文档：** [中文指南](docs/guide.zh-CN.md) · [English guide](docs/guide.md) · [GitHub Action](docs/actions.zh-CN.md) · [安装说明](docs/install.zh-CN.md) · [ConsentBench 中文](consentbench/README.zh-CN.md) · [CHANGELOG](CHANGELOG.md) · [CONTRIBUTING](CONTRIBUTING.md)。
 - **测试：** `python3 -m unittest discover -s tests -v`（仅标准库；未安装可选环境时 LangGraph 测试自动跳过）。
 
 ## 许可

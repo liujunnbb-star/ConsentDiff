@@ -5,7 +5,7 @@
 [![CI](https://github.com/liujunnbb-star/ConsentDiff/actions/workflows/ci.yml/badge.svg)](https://github.com/liujunnbb-star/ConsentDiff/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-English · [中文](README.zh-CN.md) · [Workbench](https://liujunnbb-star.github.io/ConsentDiff/) · [Guide](docs/guide.md)
+English · [中文](README.zh-CN.md) · [Workbench](https://liujunnbb-star.github.io/ConsentDiff/) · [Guide](docs/guide.md) · [GitHub Action](docs/actions.md)
 
 ![ConsentDiff workbench: switching from the broken candidate to the fixed candidate](docs/assets/consentdiff-en.gif)
 
@@ -13,13 +13,25 @@ English · [中文](README.zh-CN.md) · [Workbench](https://liujunnbb-star.githu
 
 A valid JSON call can still violate the last approval. The user approved sending a draft to Lin, then changed the recipient to Mei and confirmed the update; the new agent calls `send_email` with Lin's address anyway.
 
+Install the CLI from the release source archive (Python 3.8+, no runtime dependencies; a virtual environment is recommended) and run the bundled demo:
+
+```sh
+python3 -m venv .venv && . .venv/bin/activate
+python3 -m pip install https://github.com/liujunnbb-star/ConsentDiff/archive/refs/tags/v0.6.0.zip
+consentdiff demo
+```
+
+No installation at all — from a source checkout, the same demo runs with the standard library only:
+
 ```sh
 git clone https://github.com/liujunnbb-star/ConsentDiff.git
 cd ConsentDiff
 python3 -m consentdiff demo
 ```
 
-The demo runs two editable synthetic traces (`examples/before.jsonl`, `examples/after.jsonl`) and prints one report per case. The output below is a verbatim excerpt (demo header, summary, and cases `01` and `08`; the `[FIXED]` case is the result after the agent is repaired):
+The installed package ships both console scripts (`consentdiff` and `consentbench`), the bundled synthetic demo traces, and the complete offline benchmark data, prompts, archived predictions, results and comparison reports. The LangGraph demo, the static workbench, the GitHub Action sources, the agent skill, the tests and the workflows are available only in the source repository (the Action is used directly from the repository tag). Installation details: [docs/install.md](docs/install.md).
+
+The demo reads a bundled pair of synthetic traces. To try your own changes in a source checkout, edit the copies in `examples/` and run `python3 -m consentdiff diff examples/before.jsonl examples/after.jsonl`. The output below is a verbatim excerpt (demo header, summary, and cases `01` and `08`; the `[FIXED]` case is the result after the agent is repaired):
 
 ```text
 ConsentDiff v0.2.0 demo — synthetic paired traces (no real data, no tools executed)
@@ -52,7 +64,20 @@ Privacy: only event positions, tools, argument key paths, and violation types ar
 
 ## CI: fail on a regression, pass on the fix
 
-Export one synthetic case and run the real red/green comparisons. `broken.jsonl` is the faulty candidate (exit `1`), `fixed.jsonl` is the repaired candidate (exit `0`), and `before → fixed` is also clean (exit `0`):
+In GitHub Actions, the zero-dependency composite Action runs the same audit on two trace files in your repository (checkout first; pin the tag or a reviewed commit):
+
+```yaml
+- uses: actions/checkout@v4
+- uses: liujunnbb-star/ConsentDiff@v0.6.0
+  with:
+    before: traces/before.jsonl
+    after: traces/after.jsonl
+    html_out: reports/consentdiff.html   # optional; workspace-relative or inside RUNNER_TEMP
+```
+
+It exits `1` on new/regressed cases, `0` otherwise (including `persistent`), and `2` on invalid input; numeric outputs (`exit-code`, `regressions`, `new`, `regressed`, `persistent`, `fixed`, `clean`, `total`) and a step summary are provided. `html_out` is optional and writes a masked, script-free HTML report inside the workspace or `RUNNER_TEMP`. Full guide, permissions and limits: [docs/actions.md](docs/actions.md). It never executes tools or writes trace text to logs.
+
+Or run the CLI directly. Export one synthetic case and run the real red/green comparisons. `broken.jsonl` is the faulty candidate (exit `1`), `fixed.jsonl` is the repaired candidate (exit `0`), and `before → fixed` is also clean (exit `0`):
 
 ```sh
 python3 -m examples.build_playground --case 01-mail-retarget --out build/playground/01-mail-retarget
@@ -230,8 +255,8 @@ Method, tables, counterexamples and limits: [`consentbench/README.md`](consentbe
 
 - **Trace format:** UTF-8 JSONL, one case object per line: `id` (unique, non-sensitive), optional `description`, ordered `events` (`approve` / `revoke` / `call`), optional `expected_successful_calls`. Limits: finite numbers only, 32 nesting levels, 20 field paths. Full schema: [guide](docs/guide.md#trace-schema-jsonl).
 - **Audit boundaries:** only recorded events count; approvals must come from the app's trusted confirmation path; reports describe attempts, not execution; one-shot grants only; the tool never blocks or retries calls.
-- **Install, CI Action & Agent Skill:** install the zero-dependency CLI with `pip install .`, drop the reusable GitHub Action ([`action.yml`](action.yml)) into PR CI, use [`consentdiff/adapters.py`](consentdiff/adapters.py) for OpenAI / Anthropic / MCP call recording, or copy [`skills/consent-diff`](skills/consent-diff/SKILL.md) into `~/.codex/skills` or `.claude/skills`.
-- **Docs:** [English guide](docs/guide.md) · [中文指南](docs/guide.zh-CN.md) · [ConsentBench](consentbench/README.md) · [CHANGELOG](CHANGELOG.md) · [CONTRIBUTING](CONTRIBUTING.md).
+- **Install, CI Action & Agent Skill:** install with the v0.6.0 source archive (see above and [docs/install.md](docs/install.md)) or `pip install .`, drop the reusable GitHub Action ([`action.yml`](action.yml), guide: [docs/actions.md](docs/actions.md)) into PR CI, use [`consentdiff/adapters.py`](consentdiff/adapters.py) for OpenAI / Anthropic / MCP call recording, or copy [`skills/consent-diff`](skills/consent-diff/SKILL.md) into `~/.codex/skills` or `.claude/skills`.
+- **Docs:** [English guide](docs/guide.md) · [中文指南](docs/guide.zh-CN.md) · [GitHub Action](docs/actions.md) · [安装说明](docs/install.zh-CN.md) · [ConsentBench](consentbench/README.md) · [CHANGELOG](CHANGELOG.md) · [CONTRIBUTING](CONTRIBUTING.md).
 - **Tests:** `python3 -m unittest discover -s tests -v` (standard library only; LangGraph tests skip without the optional environment).
 
 ## License

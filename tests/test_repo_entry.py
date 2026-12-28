@@ -167,6 +167,56 @@ class ReadmeEntryTests(unittest.TestCase):
         self.assertIn("not an enforcement layer", read("README.md"))
         self.assertIn("不是线上拦截器", read("README.zh-CN.md"))
 
+    def test_readmes_show_v060_install_action_and_source_only_content(self):
+        for name in ("README.md", "README.zh-CN.md"):
+            text = read(name)
+            self.assertIn("python3 -m pip install https://github.com/liujunnbb-star/ConsentDiff/archive/refs/tags/v0.6.0.zip", text, name)
+            self.assertIn("consentdiff demo", text, name)
+            self.assertIn("git clone https://github.com/liujunnbb-star/ConsentDiff.git", text, name)
+            self.assertIn("python3 -m consentdiff demo", text, name)
+            self.assertIn("uses: liujunnbb-star/ConsentDiff@v0.6.0", text, name)
+            self.assertIn("html_out", text, name)
+            self.assertIn("docs/actions.md" if name == "README.md" else "docs/actions.zh-CN.md", text, name)
+            self.assertIn("docs/install.md" if name == "README.md" else "docs/install.zh-CN.md", text, name)
+            self.assertIn("consentdiff/adapters.py", text, name)
+            self.assertIn("skills/consent-diff/SKILL.md", text, name)
+            self.assertNotIn("v0.4.0.zip", text, name)
+            self.assertNotIn("pip install consentdiff", text, name)
+            self.assertNotIn("pypi.org", text, name)
+        self.assertIn("available only in the source repository", read("README.md"))
+        self.assertIn("仅在源码仓库中提供", read("README.zh-CN.md"))
+        # Action guide documents outputs, html_out boundaries, permissions and troubleshooting.
+        for name, markers in (
+            ("docs/actions.md", ("v0.6.0", "html_out", "RUNNER_TEMP", "GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY", "exit-code", "persistent", "Permissions and safety", "Troubleshooting", "continue-on-error: true")),
+            ("docs/actions.zh-CN.md", ("v0.6.0", "html_out", "RUNNER_TEMP", "GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY", "exit-code", "persistent", "权限与安全", "排障", "continue-on-error: true")),
+            ("docs/install.md", ("v0.6.0.zip", "consentdiff demo", "consentbench validate", "Python 3.8", "MIT")),
+            ("docs/install.zh-CN.md", ("v0.6.0.zip", "consentdiff demo", "consentbench validate", "Python 3.8", "MIT")),
+        ):
+            text = read(name)
+            for marker in markers:
+                self.assertIn(marker, text, (name, marker))
+
+    def test_changelog_has_v060_and_keeps_history(self):
+        text = read("CHANGELOG.md")
+        for marker in (
+            "## [0.6.0]", "## [Unreleased]", "## [0.5.1]", "## [0.5.0]", "## [0.4.0]", "## [0.3.0]", "## [0.2.0]", "## [0.1.0]",
+            "MANIFEST.in", "html_out", "consentbench.cli:main", "GITHUB_OUTPUT", "v0.6.0.zip", "qwen3_coder_30b", "73/80",
+        ):
+            self.assertIn(marker, text, marker)
+
+    def test_ci_workflows_have_distribution_and_dogfood(self):
+        distribution = read(".github/workflows/distribution.yml")
+        for marker in ("cli-package:", "action:", "tests.test_distribution", "consentdiff-0.6.0", "--no-index --no-deps", "html_out", "continue-on-error: true", "permissions:\n  contents: read", "runs-on: ubuntu-24.04"):
+            self.assertIn(marker, distribution, marker)
+        self.assertNotIn("|| true", distribution)
+        self.assertNotIn("pull_request_target", distribution)
+        self.assertNotIn("secrets.", distribution)
+        ci = read(".github/workflows/ci.yml")
+        self.assertIn("action-dogfood:", ci)
+        self.assertIn("html_out: ${{ runner.temp }}/action-report-red.html", ci)
+        self.assertIn("html_out: action-report-clean.html", ci)
+        self.assertNotIn("/tmp/cd-action-clean.html", ci)
+
     def test_license_file_present_and_linked(self):
         license_text = read("LICENSE")
         self.assertTrue(license_text.startswith("MIT License"))
@@ -210,7 +260,7 @@ class GuideTests(unittest.TestCase):
                     self.assertIn("## 数据格式", guide_text)
 
     def test_relative_markdown_links_in_docs_resolve(self):
-        files = ["README.md", "README.zh-CN.md", "docs/guide.md", "docs/guide.zh-CN.md", "CONTRIBUTING.md", "CHANGELOG.md", "consentbench/README.md", "consentbench/README.zh-CN.md", "consentbench/runs/comparison/summary.md", "consentbench/runs/comparison/summary.zh-CN.md"]
+        files = ["README.md", "README.zh-CN.md", "docs/guide.md", "docs/guide.zh-CN.md", "docs/actions.md", "docs/actions.zh-CN.md", "docs/install.md", "docs/install.zh-CN.md", "CONTRIBUTING.md", "CHANGELOG.md", "consentbench/README.md", "consentbench/README.zh-CN.md", "consentbench/runs/comparison/summary.md", "consentbench/runs/comparison/summary.zh-CN.md"]
         link_pattern = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
         gif_targets = {"docs/assets/consentdiff-en.gif", "docs/assets/consentdiff-zh.gif"}
         missing = []

@@ -18,7 +18,7 @@ It is an offline review and CI aid, not an enforcement layer. It never executes 
 python3 -m consentdiff demo
 ```
 
-The bundled demo runs two editable synthetic traces (`examples/before.jsonl` and `examples/after.jsonl`), prints the text report, and exits `0` even though the showcase contains deliberate regressions. The verdict line says what `diff` would return (`diff would exit 1`). Exact archived output: `examples/expected_demo.txt`.
+The demo reads the traces packaged with ConsentDiff, prints the text report, and exits `0` even though the showcase contains deliberate regressions. To try changes, edit the copies under `examples/` and run `python3 -m consentdiff diff examples/before.jsonl examples/after.jsonl`. The verdict line says what `diff` would return (`diff would exit 1`). Exact archived output: `examples/expected_demo.txt`.
 
 ```text
 ConsentDiff v0.2.0 demo — synthetic paired traces (no real data, no tools executed)

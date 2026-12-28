@@ -6,38 +6,56 @@ branding:
 
 inputs:
   before:
-    description: "Path to baseline JSONL trace"
+    description: "Relative path (inside the repository workspace) to the baseline JSONL trace."
     required: true
   after:
-    description: "Path to candidate JSONL trace"
+    description: "Relative path (inside the repository workspace) to the candidate JSONL trace."
     required: true
   html_out:
-    description: "Optional path to write a self-contained script-free HTML report"
+    description: "Optional path for a self-contained script-free HTML report: workspace-relative, or an explicit path inside RUNNER_TEMP. Empty (default) writes no HTML."
     required: false
     default: ""
+
+outputs:
+  exit-code:
+    description: "0 no new/regressed case (clean, fixed or persistent), 1 regression, 2 invalid input or output path"
+    value: ${{ steps.audit.outputs.exit-code }}
+  regressions:
+    description: "Number of new plus regressed cases"
+    value: ${{ steps.audit.outputs.regressions }}
+  new:
+    description: "Number of new cases (clean before, violating after)"
+    value: ${{ steps.audit.outputs.new }}
+  regressed:
+    description: "Number of regressed cases (failing before and worse after)"
+    value: ${{ steps.audit.outputs.regressed }}
+  persistent:
+    description: "Number of persistent cases (failing before and after, not worse)"
+    value: ${{ steps.audit.outputs.persistent }}
+  fixed:
+    description: "Number of fixed cases"
+    value: ${{ steps.audit.outputs.fixed }}
+  clean:
+    description: "Number of clean cases"
+    value: ${{ steps.audit.outputs.clean }}
+  total:
+    description: "Total number of cases"
+    value: ${{ steps.audit.outputs.total }}
 
 runs:
   using: "composite"
   steps:
-    - name: Run ConsentDiff trace diff
+    - name: Run ConsentDiff audit (offline, read-only)
       shell: bash
+      id: audit
       env:
         CD_ACTION_PATH: ${{ github.action_path }}
         CD_BEFORE: ${{ inputs.before }}
         CD_AFTER: ${{ inputs.after }}
         CD_HTML_OUT: ${{ inputs.html_out }}
+        PYTHONDONTWRITEBYTECODE: "1"
       run: |
         set -euo pipefail
-        ARGS=(diff "$CD_BEFORE" "$CD_AFTER" --markdown)
-        if [ -n "$CD_HTML_OUT" ]; then
-          ARGS+=(--html "$CD_HTML_OUT")
-        fi
-        set +e
-        REPORT="$(PYTHONPATH="$CD_ACTION_PATH" python3 -m consentdiff "${ARGS[@]}")"
-        RC=$?
-        set -e
-        printf '%s\n' "$REPORT"
-        if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
-          printf '%s\n' "$REPORT" >> "$GITHUB_STEP_SUMMARY"
-        fi
-        exit "$RC"
+        # The runner writes numeric outputs to GITHUB_OUTPUT and a fixed Markdown table
+        # to GITHUB_STEP_SUMMARY when that default variable is set; no secrets are used.
+        python3 -I -B "$CD_ACTION_PATH/action/run_audit.py"

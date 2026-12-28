@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "consentdiff"
-version = "0.5.1"
+version = "0.6.0"
 description = "Offline consent-drift audit CLI, LangGraph integration, and bilingual synthetic benchmark for AI agent tool calls."
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -57,6 +57,10 @@ include = ["consentdiff*", "consentbench*"]
 exclude = ["tests*", "docs*", "examples*", "skills*"]
 
 [tool.setuptools.package-data]
+consentdiff = [
+  "before.jsonl",
+  "after.jsonl",
+]
 consentbench = [
   "data/*.jsonl",
   "data/*.json",
@@ -66,4 +70,8 @@ consentbench = [
   "results/*.jsonl",
   "results/*.md",
   "results/bridge_example/*",
+  "runs/comparison/*.json",
+  "runs/comparison/*.md",
+  "runs/qwen3_coder_30b/*.json",
+  "runs/qwen3_coder_30b/*.jsonl",
 ]

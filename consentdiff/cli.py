@@ -13,7 +13,8 @@ from .schema import InputError, load_trace
 
 
 def _examples_dir() -> Path:
-    return Path(__file__).resolve().parents[1] / "examples"
+    """Directory holding the bundled synthetic demo traces (inside this package)."""
+    return Path(__file__).resolve().parent
 
 
 def _emit_error(message: str) -> None:
